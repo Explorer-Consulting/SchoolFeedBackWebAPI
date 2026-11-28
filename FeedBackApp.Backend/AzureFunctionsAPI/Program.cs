@@ -28,6 +28,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using QuestPDF.Infrastructure;
 using System.Text.Json;
+using ApplicationEventWorkers.Notifications;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -227,6 +228,7 @@ var certLoadPath = builder.Configuration["Certificates:LoadPath"];
 // 6) Services & repositories
 // ─────────────────────────────────────────────────────
 builder.Services.AddScoped<ISurveyService, SurveyService>();
+builder.Services.AddScoped<ISuggestionService, SuggestionService>();
 builder.Services.AddScoped<IEvaluationService, EvaluationService>();
 builder.Services.AddScoped<IQuestionnaireService, QuestionnaireService>();
 builder.Services.AddSingleton<Application.Services.Interfaces.IOtpService, Application.Services.OtpService>();
@@ -234,6 +236,7 @@ builder.Services.AddScoped<IQuestionnaireRepository, QuestionnaireRepository>();
 builder.Services.AddScoped<IEvaluationRepository, EvaluationRepository>();
 builder.Services.AddScoped<IWhitelistRepository, WhitelistRepository>();
 builder.Services.AddScoped<IEmailRepository, EmailRepository>();
+builder.Services.AddScoped<ISuggestionRepository, SuggestionRepository>();
 
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 // --- Email Services ---
@@ -269,6 +272,16 @@ builder.Services.AddScoped<Application.Email.IEmailContentService, Application.E
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddScoped<IEmailService, EmailService>();
+
+builder.Services.AddSingleton<ISuggestionNotificationQueue>(_ =>
+{
+    var conn = builder.Configuration["AzureWebJobsStorage"]
+               ?? throw new InvalidOperationException("AzureWebJobsStorage missing.");
+    var client = new QueueClient(conn, "suggestion-notifications",
+        new QueueClientOptions { MessageEncoding = QueueMessageEncoding.Base64 });
+    client.CreateIfNotExists();
+    return new SuggestionNotificationQueue(client);
+});
 
 // --- Report Services ---
 // Report service uses IBlobContext for blob storage operations

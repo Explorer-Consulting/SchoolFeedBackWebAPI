@@ -19,5 +19,6 @@
         public IList<QuestionnaireCreationParam> CreationParams { get; set; } = new List<QuestionnaireCreationParam>();
         
         public bool RequireValidation { get; set; }
+        public string? CreatedByEmail { get; set; }
     }
 }

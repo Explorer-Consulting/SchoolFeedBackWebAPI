@@ -35,6 +35,23 @@ of selections up to the number of available options.
 
 In this example, a student can select up to two of the three options.
 
+#### "Other" option for drop-down questions
+
+On the `questionnaireTemplate` worksheet, use the optional `allowOther` column
+to let students type their own answer for a `DropDown` or `FilteredDropDown`
+question. Set the cell to `TRUE` (or `1`); leave it blank to disable it. Using
+it on any other question type is rejected at upload.
+
+| question | type | category | answerOptions | allowOther |
+| Which study program did you graduate from? | `DropDown` | Studies | `info=Computer Science;math=Mathematics` | `TRUE` |
+
+Students then see an **"Egyéb..."** option at the end of the list, which opens a
+text field. When the questionnaire is **finally submitted** (not on draft save),
+every typed-in answer is stored as a pending suggestion linked to its question,
+and the survey's creator receives an e-mail with the question name, the
+suggested text and a link to the review page. The e-mail never contains the
+student's identity. Surveys created before this feature notify the addresses
+in `Authorization:AdminEmails` instead.
 
 ### Questionnaire Management
 Delete questionnaires with associated responses and view submission statistics and completion rates.
@@ -137,6 +154,7 @@ Navigate to `FeedBackApp.Backend/AzureFunctionsAPI/` and create a `local.setting
 
     "ReportStorage:ConnectionString": "your-azure-storage-connection-string",
     "ReportStorage:ContainerName": "teacherreports",
+    "AzureWebJobs.SuggestionNotificationWorker.Disabled": "true",
 
     "Email:FromAddress": "feedbackwebapi@gmail.com",
     "Email:FromName": "FeedbackApp",
@@ -185,6 +203,15 @@ Navigate to `FeedBackApp.Backend/AzureFunctionsAPI/` and create a `local.setting
   **This requires `Authorization:RequireStudentWhiteList` to be `false`.** If both are `true` at the same time, the app fails to start with an `OptionsValidationException` ("UseUniversalStudentGroup requires RequireStudentWhiteList to be false — otherwise no student could ever log in.").
 
   Set the matching `Authorization__UseUniversalStudentGroup` environment variable in Azure App Settings as well.
+  
+  - **Suggestion e-mails locally** — "Other" answers are queued on the
+  `suggestion-notifications` queue and sent by `SuggestionNotificationWorker`.
+  Without real SMTP credentials the worker fails five times and moves the
+  message to `suggestion-notifications-poison` (you can inspect it in Azure
+  Storage Explorer). To avoid this during everyday development, keep
+  `"AzureWebJobs.SuggestionNotificationWorker.Disabled": "true"`; set it to
+  `"false"` together with a real Gmail App Password when you want to test the
+  e-mails.
 
 #### 3. Configure Self Opt-In
 

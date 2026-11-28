@@ -72,7 +72,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
         /// </para>
         /// <para>
         /// <b>Behavior</b>: Parses <see cref="CreateSurveyMetadataDTO"/>, validates presence,
-        /// and invokes <see cref="IQuestionnaireService.CompileAndSaveAsync(CreateSurveyMetadataDTO)"/>.
+        /// and invokes <see cref="IQuestionnaireService.CompileAndSaveAsync(CreateSurveyMetadataDTO, string?)"/>.
         /// Success returns a <see cref="CreationResponseDTO"/> with <c>200 OK</c>.
         /// Invalid payload yields <c>400 Bad Request</c>. Service-level failures are returned as <c>400 Bad Request</c>
         /// with the domain response, and unexpected exceptions as <c>500 Internal Server Error</c>.
@@ -99,7 +99,9 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                     return badResponse;
                 }
 
-                var result = await _questionnaireService.CompileAndSaveAsync(dto);
+                var principal = request.FunctionContext.Items["User"] as ClaimsPrincipal;
+                var adminEmail = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var result = await _questionnaireService.CompileAndSaveAsync(dto, adminEmail);
                 if (!result.Success)
                 {
                     var error = request.CreateResponse(HttpStatusCode.BadRequest);
