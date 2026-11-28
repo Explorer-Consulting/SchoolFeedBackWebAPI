@@ -1,3 +1,4 @@
+using Application.DTOs.Suggestions;
 using Application.Services;
 using Application.Services.Interfaces;
 using FeedBackApp.Core.Email.Configuration;
@@ -142,6 +143,38 @@ public class SuggestionGroupingTests
         saved.RawText.Should().Be("Szeged   Új");
         saved.NormalizedKey.Should().Be("szeged új");
         saved.ParentItemId.Should().BeNull();
+    }
+
+    [Test]
+    public void GroupSuggestions_OrdersGroupsAndAliasesFromMostTypedToLeastTyped()
+    {
+        var t = new DateTimeOffset(2026, 3, 1, 9, 0, 0, TimeSpan.Zero);
+        var items = new[]
+        {
+            // Group "kémia": count 1
+            MakeSuggestion("id1", "s1", "q1", null, "qnr1", "Kémia", t),
+            // Group "matek": count 4 -> aliases: "matek" (2), "Matek" (1), "MATEK" (1)
+            MakeSuggestion("id2", "s1", "q1", null, "qnr2", "Matek", t.AddMinutes(1)),
+            MakeSuggestion("id3", "s1", "q1", null, "qnr3", "matek", t.AddMinutes(2)),
+            MakeSuggestion("id4", "s1", "q1", null, "qnr4", "MATEK", t.AddMinutes(3)),
+            MakeSuggestion("id5", "s1", "q1", null, "qnr5", "matek", t.AddMinutes(4)),
+            // Group "fizika": count 2
+            MakeSuggestion("id6", "s1", "q1", null, "qnr6", "Fizika", t.AddMinutes(5)),
+            MakeSuggestion("id7", "s1", "q1", null, "qnr7", "fizika", t.AddMinutes(6)),
+        };
+
+        var dtos = SuggestionService.GroupSuggestions(items)
+            .Select(SuggestionGroupDTO.FromModel)
+            .ToList();
+
+        dtos.Select(d => (d.NormalizedKey, d.Count)).Should().Equal(
+            ("matek", 4),
+            ("fizika", 2),
+            ("kémia", 1));
+
+        dtos[0].DisplayText.Should().Be("matek");
+        dtos[0].Aliases.Should().Equal("matek", "Matek", "MATEK");
+        dtos[0].Status.Should().Be("Pending");
     }
 
     private static DropDownSuggestion MakeSuggestion(
