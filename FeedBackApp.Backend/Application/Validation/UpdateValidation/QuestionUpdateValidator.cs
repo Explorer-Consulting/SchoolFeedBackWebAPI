@@ -96,8 +96,8 @@ namespace Application.Validation.UpdateValidation
                             break;
                         case QuestionType.FilteredDropDown:
                         case QuestionType.DropDown:
-                            if (!template.DropDownItems.Any(item =>
-                                string.Equals(item.Id, answer, StringComparison.Ordinal)))
+                            if (!DropDownAnswerHelper.IsKnownItem(template, answer)
+                                && !DropDownAnswerHelper.IsOtherAnswer(template, answer))
                             {
                                 context.AddFailure(
                                     "Answer",

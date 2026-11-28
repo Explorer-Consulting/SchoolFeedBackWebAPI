@@ -94,23 +94,16 @@ namespace Application.Validation.SubmitValidation
                                 context.AddFailure("Answer", $"Answer must be a date in {AnswerFormats.DateFormat} format for '{template.Question}-{template.Id}'.");
                             break;
                         case QuestionType.FilteredDropDown:
-                    case QuestionType.DropDown:
-                        {
-                            var matchesItem = template.DropDownItems.Any(item =>
-                                string.Equals(item.Id, answer, StringComparison.Ordinal));
-
-                            if (!matchesItem)
+                        case QuestionType.DropDown:
+                            if (!DropDownAnswerHelper.IsKnownItem(template, answer)
+                                && !DropDownAnswerHelper.IsOtherAnswer(template, answer))
                             {
-                                if (!template.AllowOther || string.IsNullOrWhiteSpace(answer))
-                                {
-                                    context.AddFailure(
-                                        "Answer",
-                                        $"Answer must match an existing dropdown item ID " +
-                                        $"for '{template.Question}-{template.Id}'.");
-                                }
+                                context.AddFailure(
+                                    "Answer",
+                                    $"Answer must match an existing dropdown item ID " +
+                                    $"for '{template.Question}-{template.Id}'.");
                             }
                             break;
-                        }
                     }
                 });
         }
