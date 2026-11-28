@@ -6,6 +6,7 @@ using Application.Validation.UpdateValidation;
 using FeedBackApp.Core.Model;
 using FeedBackApp.Core.Repositories;
 using FluentValidation;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services
 {
@@ -33,14 +34,20 @@ namespace Application.Services
     public class EvaluationService : IEvaluationService
     {
         private readonly IEvaluationRepository _repository;
+        private readonly ISuggestionService _suggestionService;
+        private readonly ILogger<EvaluationService> _logger;
 
         /// <summary>
         /// Creates a new <see cref="EvaluationService"/> with the required repository dependency.
         /// </summary>
         /// <param name="repository">Repository for questionnaire persistence and metadata access.</param>
-        public EvaluationService(IEvaluationRepository repository)
+        public EvaluationService(IEvaluationRepository repository,
+            ISuggestionService suggestionService,
+            ILogger<EvaluationService> logger)
         {
             _repository = repository;
+            _suggestionService = suggestionService;
+            _logger = logger;
         }
 
         /// <summary>
@@ -107,7 +114,17 @@ namespace Application.Services
                 (success, qid, errors) => success
                     ? new SubmitResponseDTO(true, $"Questionnaire {qid} was submitted successfully.")
                     : new SubmitResponseDTO(false, errors ?? $"Submit questionnaire {qid} failed"),
-                d => d.ToModel()
+                d => d.ToModel(),
+                onSuccessAsync: async (newQ, oldQ, templates) =>
+                {
+                    var saved = await _suggestionService.SaveSuggestionsAsync(
+                        oldQ,                      
+                        newQ.QuestionnaireResults,
+                        templates);
+
+                    if (saved.Count > 0)
+                        await _suggestionService.NotifyAdminsAsync(oldQ.SurveyId, saved);
+                }
             );
         }
 
@@ -140,8 +157,8 @@ namespace Application.Services
             Func<IList<QuestionTemplate>, IValidator<TDto>> validatorFactory,
             Func<Questionnaire, Questionnaire, Task<bool>> repoActionAsync,
             Func<bool, string, string?, TResponse> responseProvider,
-            Func<TDto, Questionnaire> mapToModel
-        )
+            Func<TDto, Questionnaire> mapToModel,
+            Func<Questionnaire, Questionnaire, IList<QuestionTemplate>, Task>? onSuccessAsync = null) 
         where TDto : class
         {
             var oldQuestionnaire = await _repository.GetQuestionnaireByIdAsync(id);
@@ -167,6 +184,19 @@ namespace Application.Services
 
             var model = mapToModel(dto);
             bool success = await repoActionAsync(model, oldQuestionnaire);
+
+            if (success && onSuccessAsync is not null)
+            {
+                try
+                {
+                    await onSuccessAsync(model, oldQuestionnaire, questionTemplate.QuestionTemplates);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Post-submit processing failed for questionnaire {Id}", id);
+                }
+            }
+
             return responseProvider(success, id, null);
         }
     }

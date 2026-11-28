@@ -344,18 +344,21 @@ export default function AdminDashboard() {
         >
           Kijelölt kérdőív törlése
         </Button>
-        <Button
-          className="w-full sm:w-auto"
-          onClick={handleGenerateQRCode}
-          disabled={
-            !selectedQuestionnaireId ||
-            isDeletingQuestionnaire ||
-            isLoadingAdminSurveys
-          }
-        >
-          Kijelölt kérdőív törlése
-        </Button>
+        {requireValidation && (
+          <Button
+            className="w-full sm:w-auto"
+            onClick={handleGenerateQRCode}
+            disabled={
+              !selectedQuestionnaireId ||
+              isDeletingQuestionnaire ||
+              isLoadingAdminSurveys
+            }
+          >
+            QR kód generálása
+          </Button>
+        )}
       </div>
+      {requireValidation && (
         <>
           <QrCodeModal
             isOpen={isQRModalOpen}
@@ -368,6 +371,7 @@ export default function AdminDashboard() {
             <SavedSelfSignInLinks />
           </CardContent>
         </>
+      )}
     </main>
   );
 }

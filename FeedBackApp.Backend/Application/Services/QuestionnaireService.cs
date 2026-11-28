@@ -80,7 +80,7 @@ namespace Application.Services
         /// </remarks>
         /// <param name="dto">Creation metadata including teachers, templates, student sets, and creation parameters.</param>
         /// <returns>A <see cref="CreationResponseDTO"/> with status and message.</returns>
-        public async Task<CreationResponseDTO> CompileAndSaveAsync(CreateSurveyMetadataDTO dto)
+        public async Task<CreationResponseDTO> CompileAndSaveAsync(CreateSurveyMetadataDTO dto, string? createdByEmail)
         {
             if (_authorizationOptions.Value.UseUniversalStudentGroup && !_authorizationOptions.Value.RequireStudentWhiteList)
             {
@@ -107,6 +107,7 @@ namespace Application.Services
             }
 
             var metadata = dto.ToModel();
+            metadata.CreatedByEmail = createdByEmail;
 
             // Maintain whitelist with all student emails involved in the survey
             if (_authorizationOptions.Value.RequireStudentWhiteList)

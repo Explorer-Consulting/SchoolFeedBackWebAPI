@@ -26,6 +26,7 @@ public sealed class SurveyMetadataConfiguration : IEntityTypeConfiguration<Surve
         builder.Property(x => x.StartDate).ToJsonProperty("startDate");
         builder.Property(x => x.EndDate).ToJsonProperty("endDate");
         builder.Property(x => x.RequireValidation).ToJsonProperty("requireValidation");
+        builder.Property(x => x.CreatedByEmail).ToJsonProperty("createdByEmail");
 
         builder.HasDiscriminator<string>("DocumentType")
             .HasValue("Survey");

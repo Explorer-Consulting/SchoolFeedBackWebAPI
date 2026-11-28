@@ -28,6 +28,7 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Context
             modelBuilder.ApplyConfiguration(new QuestionnaireTemplateConfiguration { ContainerName = _containerName });
             modelBuilder.ApplyConfiguration(new EmailsToSendConfiguration { ContainerName = _containerName });
             modelBuilder.ApplyConfiguration(new StudentWhiteListConfiguration { ContainerName = _containerName });
+            modelBuilder.ApplyConfiguration(new DropDownSuggestionConfiguration { ContainerName = _containerName });
 
             /*
              modelBuilder.Entity<SurveyMetadata>()
@@ -71,7 +72,7 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Context
             modelBuilder.Entity<StudentWhitelist>()
                 .HasDiscriminator<string>("DocumentType");
             */
-            
+
         }
        
     }
