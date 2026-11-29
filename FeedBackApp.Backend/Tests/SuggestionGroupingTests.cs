@@ -213,6 +213,23 @@ public class SuggestionGroupingTests
 
         public Task<IReadOnlyList<DropDownSuggestion>> GetBySurveyAsync(string surveyId, SuggestionStatus? status = null)
             => Task.FromResult<IReadOnlyList<DropDownSuggestion>>([]);
+
+        public Task<IReadOnlyList<DropDownSuggestion>> GetPendingGroupAsync(
+            string surveyId, string questionId, string? parentItemId, string normalizedKey)
+            => Task.FromResult<IReadOnlyList<DropDownSuggestion>>([]);
+
+        public Task<QuestionnaireTemplate?> GetTemplateAsync(string surveyId)
+            => Task.FromResult<QuestionnaireTemplate?>(null);
+
+        public Task AddDropDownItemAsync(string surveyId, string questionId, DropDownItem item)
+            => Task.CompletedTask;
+
+        public Task<int> RewriteQuestionnaireAnswersAsync(
+            IEnumerable<string> questionnaireIds, string questionId, string newAnswer)
+            => Task.FromResult(0);
+
+        public Task UpdateStatusAsync(IEnumerable<string> suggestionIds, SuggestionStatus status)
+            => Task.CompletedTask;
     }
 
     private sealed class FakeQueue : ISuggestionNotificationQueue

@@ -7,5 +7,17 @@ namespace FeedBackApp.Core.Repositories
     {
         Task<IReadOnlyList<DropDownSuggestion>> UpsertAsync(IEnumerable<DropDownSuggestion> suggestions);
         Task<IReadOnlyList<DropDownSuggestion>> GetBySurveyAsync(string surveyId, SuggestionStatus? status = null);
+        Task<IReadOnlyList<DropDownSuggestion>> GetPendingGroupAsync(
+            string surveyId,
+            string questionId,
+            string? parentItemId,
+            string normalizedKey);
+        Task<QuestionnaireTemplate?> GetTemplateAsync(string surveyId);
+        Task AddDropDownItemAsync(string surveyId, string questionId, DropDownItem item);
+        Task<int> RewriteQuestionnaireAnswersAsync(
+            IEnumerable<string> questionnaireIds,
+            string questionId,
+            string newAnswer);
+        Task UpdateStatusAsync(IEnumerable<string> suggestionIds, SuggestionStatus status);
     }
 }

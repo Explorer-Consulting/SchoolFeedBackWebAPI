@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.Model;
+﻿using Application.DTOs.Suggestions;
+using FeedBackApp.Core.Model;
 using FeedBackApp.Core.Model.Enum;
 
 namespace Application.Services.Interfaces
@@ -15,5 +16,17 @@ namespace Application.Services.Interfaces
         Task<IReadOnlyList<DropDownSuggestionGroup>> GetGroupedSuggestionsAsync(
             string surveyId,
             SuggestionStatus? status = null);
+
+        Task<SuggestionModerationResultDTO> ApproveSuggestionGroupAsync(
+            string surveyId,
+            ApproveSuggestionRequestDTO request);
+
+        Task<SuggestionModerationResultDTO> MapSuggestionGroupAsync(
+            string surveyId,
+            MapSuggestionRequestDTO request);
+
+        Task<SuggestionModerationResultDTO> RejectSuggestionGroupAsync(
+            string surveyId,
+            RejectSuggestionRequestDTO request);
     }
 }

@@ -80,6 +80,130 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
             return await query.ToListAsync();
         }
 
+        public async Task<IReadOnlyList<DropDownSuggestion>> GetPendingGroupAsync(
+            string surveyId,
+            string questionId,
+            string? parentItemId,
+            string normalizedKey)
+        {
+            var targetParent = string.IsNullOrWhiteSpace(parentItemId) ? null : parentItemId;
+            var targetKey = DropDownAnswerHelper.Normalize(normalizedKey);
+
+            var candidates = await db.Set<DropDownSuggestion>()
+                .AsNoTracking()
+                .Where(x => x.SurveyId == surveyId
+                         && x.QuestionId == questionId
+                         && x.Status == SuggestionStatus.Pending)
+                .ToListAsync();
+
+            return candidates
+                .Where(x =>
+                {
+                    var itemParent = string.IsNullOrWhiteSpace(x.ParentItemId) ? null : x.ParentItemId;
+                    var itemKey = string.IsNullOrEmpty(x.NormalizedKey)
+                        ? DropDownAnswerHelper.Normalize(x.RawText)
+                        : x.NormalizedKey;
+
+                    return string.Equals(itemParent, targetParent, StringComparison.Ordinal)
+                        && string.Equals(itemKey, targetKey, StringComparison.Ordinal);
+                })
+                .ToList();
+        }
+
+        public async Task<QuestionnaireTemplate?> GetTemplateAsync(string surveyId)
+        {
+            var templateId = $"questiontemplates_{surveyId}";
+            return await db.QuestionnaireTemplates
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.Id == templateId);
+        }
+
+        public async Task AddDropDownItemAsync(string surveyId, string questionId, DropDownItem item)
+        {
+            var templateId = $"questiontemplates_{surveyId}";
+            var template = await db.QuestionnaireTemplates.FindAsync(templateId)
+                ?? throw new InvalidOperationException($"QuestionnaireTemplate '{templateId}' not found.");
+
+            var question = template.QuestionTemplates.FirstOrDefault(q => q.Id == questionId)
+                ?? throw new InvalidOperationException($"Question '{questionId}' not found in template '{templateId}'.");
+
+            if (!question.DropDownItems.Any(x => string.Equals(x.Id, item.Id, StringComparison.Ordinal)))
+            {
+                question.DropDownItems.Add(new DropDownItem
+                {
+                    Id = item.Id,
+                    Label = item.Label,
+                    ParentId = item.ParentId,
+                });
+            }
+
+            if (Guid.TryParse(surveyId, out var surveyGuid))
+            {
+                var survey = await db.Surveys.FindAsync(surveyGuid);
+                var surveyQuestion = survey?.QuestionTemplates.FirstOrDefault(q => q.Id == questionId);
+                if (surveyQuestion is not null
+                    && !surveyQuestion.DropDownItems.Any(x => string.Equals(x.Id, item.Id, StringComparison.Ordinal)))
+                {
+                    surveyQuestion.DropDownItems.Add(new DropDownItem
+                    {
+                        Id = item.Id,
+                        Label = item.Label,
+                        ParentId = item.ParentId,
+                    });
+                }
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        public async Task<int> RewriteQuestionnaireAnswersAsync(
+            IEnumerable<string> questionnaireIds,
+            string questionId,
+            string newAnswer)
+        {
+            var updated = 0;
+
+            foreach (var questionnaireId in questionnaireIds.Distinct(StringComparer.Ordinal))
+            {
+                var questionnaire = await db.Questionnaires.FindAsync(questionnaireId);
+                if (questionnaire is null) continue;
+
+                var answer = questionnaire.QuestionnaireResults
+                    .FirstOrDefault(a => string.Equals(a.QuestionId, questionId, StringComparison.Ordinal));
+
+                if (answer is not null && !string.Equals(answer.Answer, newAnswer, StringComparison.Ordinal))
+                {
+                    answer.Answer = newAnswer;
+                    updated++;
+                }
+            }
+
+            if (updated > 0)
+                await db.SaveChangesAsync();
+
+            return updated;
+        }
+
+        public async Task UpdateStatusAsync(IEnumerable<string> suggestionIds, SuggestionStatus status)
+        {
+            var changed = false;
+
+            foreach (var id in suggestionIds.Distinct(StringComparer.Ordinal))
+            {
+                var suggestion = await db.Set<DropDownSuggestion>().FindAsync(id);
+                if (suggestion is null) continue;
+
+                if (string.IsNullOrEmpty(suggestion.NormalizedKey))
+                    suggestion.NormalizedKey = DropDownAnswerHelper.Normalize(suggestion.RawText);
+
+                suggestion.Status = status;
+                changed = true;
+            }
+
+            if (changed)
+                await db.SaveChangesAsync();
+        }
+
         private async Task<bool> GroupExistsAsync(DropDownSuggestion candidate)
         {
             var query = db.Set<DropDownSuggestion>()
