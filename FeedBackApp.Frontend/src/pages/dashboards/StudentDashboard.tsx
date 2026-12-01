@@ -107,35 +107,40 @@ export default function StudentDashboard() {
             <CardTitle>Kérdőívek listája</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {!isLoadingSurveys && !isErrorSurveys && querySurveys ? (
-              <ul className="space-y-2">
-                {querySurveys.map(s => {
-                  const selected = selectedSurveyId === s.id;
-                  return (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSurveyId(s.id)}
-                        className={`w-full text-left px-3 py-2 rounded-md transition ${selected ? "bg-primary text-white" : "bg-muted hover:bg-accent"
-                          }`}
-                      >
-                        <div className="font-medium">{s.title}</div>
-                        {s.endDate && (
-                          <div className="text-xs opacity-80">
-                            Lejárat: {new Date(s.endDate).toLocaleDateString()}
-                          </div>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-                {querySurveys.length === 0 && (
-                  <li className="text-sm text-muted-foreground">Jelenleg nincs aktív kérdőív.</li>
-                )}
-              </ul>
-            ) : (
+            {isErrorSurveys ? (
+              <div role="alert" className="space-y-2">
+                <p>Nem sikerült betölteni a kérdőívek listáját.</p>
+                <Button onClick={() => refetchSurveys()}>Újrapróbálás</Button>
+              </div>
+            ) : isLoadingSurveys || !querySurveys ? (
               <p className="text-sm text-muted-foreground">Betöltés...</p>
-            )}
+            ) : (
+              <ul className="space-y-2">
+              {querySurveys.map(s => {
+                const selected = selectedSurveyId === s.id;
+                return (
+                  <li key={s.id}>
+                  <button
+                  type="button"
+                      onClick={() => setSelectedSurveyId(s.id)}
+                      className={`w-full text-left px-3 py-2 rounded-md transition ${selected ? "bg-primary text-white" : "bg-muted hover:bg-accent"
+                        }`}
+                    >
+                      <div className="font-medium">{s.title}</div>
+                      {s.endDate && (
+                        <div className="text-xs opacity-80">
+                          Lejárat: {new Date(s.endDate).toLocaleDateString()}
+                        </div>
+                      )}
+                      </button>
+                      </li>
+                    );
+                  })}
+                  {querySurveys.length === 0 && (
+                    <li className="text-sm text-muted-foreground">Jelenleg nincs aktív kérdőív.</li>
+                  )}
+              </ul>
+          )}
           </CardContent>
         </Card>
       </section>
@@ -150,7 +155,16 @@ export default function StudentDashboard() {
               Kérjük, válassz ki egy kérdőívet!
             </CardContent>
           </Card>
-        ) : context && !isLoadingQuestionnaire && !isErrorQuestionnaire && context.subjects.length > 0 ? (
+        ) : isErrorQuestionnaire ? (
+          <Card>
+            <CardContent className="space-y-2 py-4" role="alert">
+              <p>Nem sikerült betölteni a kiválasztott kérdőívet.</p>
+              <Button onClick={() => refetchQuestionnaires()}>Újrapróbálás</Button>
+            </CardContent>
+          </Card>
+        ) : isLoadingQuestionnaire || !context ? (
+          <p className="text-sm text-muted-foreground">A kérdőív betöltése...</p>
+        ) : context.subjects.length > 0 ? (
           <>
             <Card>
               <CardContent className="py-4 text-muted-foreground">
@@ -168,7 +182,7 @@ export default function StudentDashboard() {
               }}
             />
           </>
-        ) : !isLoadingQuestionnaire && !isErrorQuestionnaire && (
+        ) : (
           <Card>
             <CardHeader>
               <CardTitle>Kérdőív kitöltve</CardTitle>

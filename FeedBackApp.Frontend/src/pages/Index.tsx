@@ -13,7 +13,10 @@ import { useToast } from '@/hooks/useToast'
 import { PublicClientApplication } from "@azure/msal-browser";
 
 export default function SocialAuthApp() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+
+  const loginRequired = new URLSearchParams(window.location.search).get("loginRequired") === "1";
+
   const setUser = useAuthStore((state) => state.setUser)
   const [email, setEmail] = useState('')
   const { toast } = useToast()
@@ -169,6 +172,14 @@ const onMicrosoftLogin = async () => {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Bejelentkezés</CardTitle>
+          {loginRequired && (
+            <p
+              role="alert"
+              className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              A folytatáshoz kérjük, jelentkezz be újra.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             Jelentkezz be egy közösségi fiókkal
           </p>

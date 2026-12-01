@@ -23,6 +23,29 @@ namespace Application.Validation.CreateValidation
             RuleFor(dto => dto.CreationParams).NotEmpty().WithMessage("Creation params must be specified");
             RuleForEach(dto => dto.CreationParams)
                 .SetValidator(new QuestionnaireCreationParamValidator());
+            RuleFor(dto => dto).Custom((dto, context) =>
+            {
+                if (dto.Teachers == null || dto.CreationParams == null)
+                    return;
+
+                var teacherEmails = dto.Teachers
+                    .Select(teacher => teacher.Email)
+                    .ToHashSet(StringComparer.Ordinal);
+
+                foreach (var param in dto.CreationParams)
+                {
+                    if (string.IsNullOrWhiteSpace(param.TeacherEmail))
+                        continue;
+
+                    if (!teacherEmails.Contains(param.TeacherEmail))
+                    {
+                        context.AddFailure(nameof(dto.CreationParams),
+                            $"Teacher email '{param.TeacherEmail}' for subject '{param.SubjectName}' " +
+                            "in the 'questionnaireCreationParams' worksheet does not match any email " +
+                            "in the 'teachers' worksheet.");
+                    }
+                }
+            });
         }
     }
 }

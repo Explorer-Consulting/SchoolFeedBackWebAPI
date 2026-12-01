@@ -10,6 +10,27 @@ const apiClient = axios.create({
   },
 });
 
+let redirectingToLogin = false;
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const onDashboard = window.location.pathname.startsWith("/dashboard/");
+
+    if (onDashboard && status === 401 && !redirectingToLogin) {
+      redirectingToLogin = true;
+
+      sessionStorage.removeItem("auth");
+      sessionStorage.removeItem("student_context");
+
+      window.location.replace("/?loginRequired=1");
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 //LoginWithGoogle
 export const LoginWithGoogle = async (idToken) => {
   const { data } = await apiClient.post("/auth/google", { IdToken: idToken });

@@ -115,9 +115,12 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             }
             catch (Exception e)
             {
-                _logger.LogError("Something unexpected happenned! {Message}", e.Message);
+                _logger.LogError(e, "Failed to create questionnaire.");
+
                 var response = request.CreateResponse(HttpStatusCode.InternalServerError);
-                await response.WriteAsJsonAsync(new CreationResponseDTO(false, $"Error creating questionnaire: {e.Message}"));
+                await response.WriteAsJsonAsync(
+                    new CreationResponseDTO(false, "Failed to create questionnaire."));
+
                 return response;
             }
         }

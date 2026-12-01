@@ -180,15 +180,8 @@ namespace Application.Services
                     return new CreationResponseDTO(false, $"Item '{orphan.Id}' of q{i} refers to unknown parent item '{orphan.ParentId}'.");
             }
 
-            try
-            {
-                await _questionnaireRepository.CompileAndSaveAsync(metadata);
-                return new CreationResponseDTO(true, "Creation successful!");
-            }
-            catch (Exception e)
-            {
-                return new CreationResponseDTO(false, $"Creation failed: {e.Message}");
-            }
+            await _questionnaireRepository.CompileAndSaveAsync(metadata);
+            return new CreationResponseDTO(true, "Creation successful!");
         }
 
         /// <summary>

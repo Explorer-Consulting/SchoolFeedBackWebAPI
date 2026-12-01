@@ -10,6 +10,7 @@ import SavedSelfSignInLinks from "@/components/ui/saved-self-sign-in-links";
 import { selfSignInLinkStorage } from "@/utils/selfSignInLinkStorage";
 import QrCodeModal from "@/components/ui/qr-code-modal";
 import { isDateValid } from "@/utils/utils";
+import axios from "axios";
 
 export default function AdminDashboard() {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -130,7 +131,31 @@ export default function AdminDashboard() {
         toast.success("A kérdőívek létrehozva!");
         refetchAdminSurveys();
       },
-      onError: () => toast.error("A kérdőívek létrehozása sikertelen."),
+      onError: (error) => {
+        if (axios.isAxiosError(error)) {
+          const status = error.response?.status;
+
+          if (status === 401) return;
+
+          if (status === 403) {
+            toast.error("A jelenlegi fiókkal nincs jogosultságod kérdőívet létrehozni.");
+            return;
+          }
+
+          const message = error.response?.data?.message;
+          if (status === 400 && typeof message === "string" && message.trim()) {
+            toast.error(message);
+            return;
+          }
+
+          if (!error.response) {
+            toast.error("Nem sikerült elérni a szervert. Ellenőrizd a kapcsolatot, majd próbáld újra.");
+            return;
+          }
+        }
+
+        toast.error("A kérdőív létrehozása közben szerverhiba történt. Próbáld újra később.");
+      },
     });
   };
 
