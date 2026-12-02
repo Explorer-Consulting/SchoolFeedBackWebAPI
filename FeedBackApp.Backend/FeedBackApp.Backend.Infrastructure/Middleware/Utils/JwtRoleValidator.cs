@@ -13,7 +13,7 @@ namespace FeedBackApp.Backend.Infrastructure.Middleware.Utils
         private readonly IOptions<JwtOptions> _jwtOptions;
 
         public JwtRoleValidator(IOptions<JwtOptions> jwtOptions) => _jwtOptions = jwtOptions;
-        private ClaimsPrincipal? ValidateToken(string token)
+        public ClaimsPrincipal? ValidateToken(string token)
         {
             var secretKey = _jwtOptions.Value.SecretKey;
             if (string.IsNullOrEmpty(secretKey))

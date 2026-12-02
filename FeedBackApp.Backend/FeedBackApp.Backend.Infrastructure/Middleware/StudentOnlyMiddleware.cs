@@ -1,6 +1,8 @@
 ﻿using FeedBackApp.Backend.Infrastructure.Middleware.Utils;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Middleware;
+using System.Net;
+using System.Security.Claims;
 
 namespace FeedBackApp.Backend.Infrastructure.Middleware
 {
@@ -24,23 +26,32 @@ namespace FeedBackApp.Backend.Infrastructure.Middleware
                 return;
             }
 
-            // Look for the cookie manually
-            var tokenCookie = httpRequestData.Cookies.FirstOrDefault(c => c.Name == JwtCookieName);
-            if (tokenCookie == null || string.IsNullOrWhiteSpace(tokenCookie.Value))
+
+            const string requiredRole = "Student";
+
+            var token = httpRequestData.Cookies.FirstOrDefault(cookie => cookie.Name == JwtCookieName)?.Value;
+
+            var principal = string.IsNullOrWhiteSpace(token)
+                ? null
+                : _jwtRoleValidator.ValidateToken(token);
+
+            if (principal == null)
             {
-                await ReturnForbidden.ExecuteAsync(context, httpRequestData, "Cookie not provided in the request");
+                await ReturnAccessError.ExecuteAsync(
+                    context, httpRequestData, HttpStatusCode.Unauthorized,
+                    "A folytatáshoz jelentkezz be újra.");
                 return;
             }
 
-            var token = tokenCookie.Value;
-
-            // Validate the token
-            if (!_jwtRoleValidator.IsStudent(token, context))
+            if (principal.FindFirst(ClaimTypes.Role)?.Value != requiredRole)
             {
-                await ReturnForbidden.ExecuteAsync(context, httpRequestData, "Student privilages required!");
+                await ReturnAccessError.ExecuteAsync(
+                    context, httpRequestData, HttpStatusCode.Forbidden,
+                    "A jelenlegi fiókkal ez az oldal nem érhető el.");
                 return;
             }
 
+            context.Items["User"] = principal;
             await next(context);
         }
     }

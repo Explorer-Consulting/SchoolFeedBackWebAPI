@@ -19,5 +19,10 @@ namespace FeedBackApp.Core.Repositories
             string questionId,
             string newAnswer);
         Task UpdateStatusAsync(IEnumerable<string> suggestionIds, SuggestionStatus status);
+        Task ReparentPendingChildrenAsync(
+            string surveyId,
+            IReadOnlyCollection<string> childQuestionIds,
+            IReadOnlyList<DropDownSuggestion> parentSuggestions,
+            string newParentItemId);
     }
 }

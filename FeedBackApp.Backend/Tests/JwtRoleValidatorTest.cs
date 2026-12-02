@@ -1,15 +1,24 @@
 ﻿using FeedBackApp.Backend.Infrastructure.Middleware.Utils;
 using FluentAssertions;
+using FeedBackApp.Backend.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 namespace Tests;
 
 [TestFixture]
 public class JwtRoleValidatorTest
 {
 
+    private JwtRoleValidator _validator = null!;
+
     [SetUp]
     public void Setup()
     {
-        Environment.SetEnvironmentVariable("JwtSecretKey", "this-is-a-very-long-test-secret-key-1234");
+        _validator = new JwtRoleValidator(Options.Create(new JwtOptions
+        {
+            SecretKey = "this-is-a-very-long-test-secret-key-1234",
+            Issuer = "SchoolFeedbackWebAPI",
+            Audience = "SchoolFeedbackWebAPI"
+        }));
     }
 
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiQWRtaW4iLCJuYmYiOjE3NTU1MTU1NTEsImV4cCI6MjUzNDAyMjkzNjAwLCJpYXQiOjE3NTU1MTU1NTIsImlzcyI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIiwiYXVkIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkifQ.-wVwUOHOsGRk_tfgq-gR-NRblvPWSVOPorHsVxMsChE")]
@@ -17,7 +26,7 @@ public class JwtRoleValidatorTest
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiQWRtaW4iLCJuYmYiOjE3NTU1MTU2MTMsImV4cCI6MjUzNDAyMjkzNjAwLCJpYXQiOjE3NTU1MTU2MTMsImlzcyI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIiwiYXVkIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkifQ.VZjHsmuG9ELeLI3oz0FfFphvo7XRiLzSkWUne71fXf4")]
     public void IsAdmin_WithAdminToken_ReturnsTrue(string token)
     {
-        JwtRoleValidator.IsAdmin(token).Should().BeTrue();
+        _validator.IsAdmin(token).Should().BeTrue();
     }
 
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiQWRtaW4iLCJuYmYiOjE3NTU1MTU1NTEsImV4cCI6MjUzNDAyMjkzNjAwLCJpYXQiOjE3NTU1MTU1NTIsImlzcyI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIiwiYXVkIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkifQ.-wVwUOHOsGRk_tfgq-gR-NRblvPWSVOPorHsVxMsChE")]
@@ -25,7 +34,7 @@ public class JwtRoleValidatorTest
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiQWRtaW4iLCJuYmYiOjE3NTU1MTU2MTMsImV4cCI6MjUzNDAyMjkzNjAwLCJpYXQiOjE3NTU1MTU2MTMsImlzcyI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIiwiYXVkIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkifQ.VZjHsmuG9ELeLI3oz0FfFphvo7XRiLzSkWUne71fXf4")]
     public void IsStudent_WithAdminToken_ReturnsFalse(string token)
     {
-        JwtRoleValidator.IsStudent(token).Should().BeFalse();
+        _validator.IsStudent(token).Should().BeFalse();
     }
 
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiU3R1ZGVudCIsIm5iZiI6MTc1NTUxNTY2MCwiZXhwIjoyNTM0MDIyOTM2MDAsImlhdCI6MTc1NTUxNTY2MCwiaXNzIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkiLCJhdWQiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSJ9.6R2EPGihlR0zqAyb3TuFxM85FSPMehX5tfZOtpEKrfo")]
@@ -33,7 +42,7 @@ public class JwtRoleValidatorTest
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiU3R1ZGVudCIsIm5iZiI6MTc1NTUxNTY4NywiZXhwIjoyNTM0MDIyOTM2MDAsImlhdCI6MTc1NTUxNTY4NywiaXNzIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkiLCJhdWQiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSJ9.vd84IuZ8fAHzNrywDsU-G6VC9vgvR80AA205cFzgNc4")]
     public void IsStudent_WithStudentToken_ReturnsTrue(string token)
     {
-        JwtRoleValidator.IsStudent(token).Should().BeTrue();
+        _validator.IsStudent(token).Should().BeTrue();
     }
 
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiU3R1ZGVudCIsIm5iZiI6MTc1NTUxNTY2MCwiZXhwIjoyNTM0MDIyOTM2MDAsImlhdCI6MTc1NTUxNTY2MCwiaXNzIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkiLCJhdWQiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSJ9.6R2EPGihlR0zqAyb3TuFxM85FSPMehX5tfZOtpEKrfo")]
@@ -41,7 +50,7 @@ public class JwtRoleValidatorTest
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiU3R1ZGVudCIsIm5iZiI6MTc1NTUxNTY4NywiZXhwIjoyNTM0MDIyOTM2MDAsImlhdCI6MTc1NTUxNTY4NywiaXNzIjoiU2Nob29sRmVlZGJhY2tXZWJBUEkiLCJhdWQiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSJ9.vd84IuZ8fAHzNrywDsU-G6VC9vgvR80AA205cFzgNc4")]
     public void IsAdmin_WithStudentToken_ReturnsFalse(string token)
     {
-        JwtRoleValidator.IsAdmin(token).Should().BeFalse();
+        _validator.IsAdmin(token).Should().BeFalse();
     }
 
     [TestCase("invalid-token")]
@@ -49,8 +58,8 @@ public class JwtRoleValidatorTest
     [TestCase("")]
     public void HasRole_WithInvalidToken_ReturnsFalse(string token)
     {
-        JwtRoleValidator.HasRole(token, "Admin").Should().BeFalse();
-        JwtRoleValidator.HasRole(token, "Student").Should().BeFalse();
+        _validator.HasRole(token, "Admin").Should().BeFalse();
+        _validator.HasRole(token, "Student").Should().BeFalse();
     }
 
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJuYmYiOjE3NTU0ODk5NTIsImV4cCI6MTc1NTQ5MzU1MiwiaWF0IjoxNzU1NDk0MTUyLCJpc3MiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSIsImF1ZCI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIn0.MdZKhWBzapV3yA2ECeJLWxPgBXUxYL7YBG5LLClnZ5Y")]
@@ -58,8 +67,8 @@ public class JwtRoleValidatorTest
     [TestCase("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJuYmYiOjE3NTU0ODk5OTAsImV4cCI6MTc1NTQ5MzU5MCwiaWF0IjoxNzU1NDk0MTkwLCJpc3MiOiJTY2hvb2xGZWVkYmFja1dlYkFQSSIsImF1ZCI6IlNjaG9vbEZlZWRiYWNrV2ViQVBJIn0.5SnH7fb12SFWinLEOTIqy6BKyXMgYxAZKlUTrMDNBA0")]
     public void HasRole_WithExpiredToken_ReturnsFalse(string token)
     {
-        JwtRoleValidator.HasRole(token, "Admin").Should().BeFalse();
-        JwtRoleValidator.HasRole(token, "Student").Should().BeFalse();
+        _validator.HasRole(token, "Admin").Should().BeFalse();
+        _validator.HasRole(token, "Student").Should().BeFalse();
     }
 
 }

@@ -12,6 +12,7 @@ import NoAccess from "./pages/NoAccess";
 import PasswordlessOTPLogin from "./pages/PasswordlessOTPLogin";
 import StudentDashboard from "./pages/dashboards/StudentDashboard";
 import AdminDashboard from "./pages/dashboards/AdminDashboard";
+import AdminSuggestions from "./pages/dashboards/AdminSuggestions";
 import QuestionnaireTemplatePreview from "./pages/QuestionnaireTemplatePreview";
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/passwordless-otp-login" element={<PasswordlessOTPLogin />} />
             <Route path="/dashboard/student" element={<StudentDashboard />} />
             <Route path="/dashboard/admin" element={<AdminDashboard />} />
+            <Route path="/dashboard/admin/suggestions" element={<AdminSuggestions />} />
             <Route path="/auth/linkedin/callback" element={<LinkedInCallback />} />
             <Route
               path="/questionnairetemplate/:id/preview"

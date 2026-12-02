@@ -1,12 +1,12 @@
+import LikertScale from "@/components/feedback/questions/LikertScale";
+import MultinomialSingleChoice from "@/components/feedback/questions/MultinomialSingleChoice";
+import MultinomialSingleChoiceOther from "@/components/feedback/questions/MultinomialSingleChoiceOther";
 import { Question } from "@/models/StudentContext";
-import LikertScale from "@/components/feedback/questions/LikertScale"
-import MultinomialSingleChoice from "@/components/feedback/questions/MultinomialSingleChoice"
-import MultinomialSingleChoiceOther from "@/components/feedback/questions/MultinomialSingleChoiceOther"
-import MultipleChoice from "./questions/MultipleChoice";
-import OpenEnded from "./questions/OpenEnded";
-import NumberQuestion from "./questions/Number";
 import DateQuestion from "./questions/Date";
 import DropDownQuestion from "./questions/DropDown";
+import MultipleChoice from "./questions/MultipleChoice";
+import NumberQuestion from "./questions/Number";
+import OpenEnded from "./questions/OpenEnded";
 
 type Props = {
     q: Question;
@@ -17,9 +17,10 @@ type Props = {
     description?: string;
     readOnly?: boolean;
     parentValue?: string;
+    parentQuestion?: Question;
 };
 
-export default function DynamicQuestion({ q, index, value, onChange, isInvalid, description, readOnly, parentValue }: Props) {
+export default function DynamicQuestion({ q, index, value, onChange, isInvalid, description, readOnly, parentValue, parentQuestion }: Props) {
 
    switch (q.type) {
         case "LikertScaleOneToFive": {
@@ -106,6 +107,12 @@ export default function DynamicQuestion({ q, index, value, onChange, isInvalid, 
                 ? (q.dropDownItems ?? []).filter((item) => item.parentId === parentValue)
                 : [];
 
+            const parentIsOther = Boolean(
+                parentValue &&
+                parentQuestion?.allowOther &&
+                !parentQuestion.dropDownItems?.some((item) => item.id === parentValue)
+            );
+
             return (
                 <DropDownQuestion
                     q={{ ...q, dropDownItems: visibleItems }}
@@ -114,8 +121,11 @@ export default function DynamicQuestion({ q, index, value, onChange, isInvalid, 
                     onChange={(val) => onChange(val)}
                     isInvalid={isInvalid}
                     description={description}
-                    readOnly={readOnly}
-                    emptyPlaceholder={parentValue ? "Nincs választható lehetőség" : "Előbb válaszolj az előző kérdésre"}
+                    emptyPlaceholder={
+                    parentValue ? "No options available" : "Select an option above first"
+                    }
+                    forceOtherInput={parentIsOther}
+                    readOnly={readOnly || !parentValue}
                 />
             );
         }

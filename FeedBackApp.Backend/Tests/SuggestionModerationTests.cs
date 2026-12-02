@@ -47,6 +47,82 @@ public class SuggestionModerationTests
     }
 
     [Test]
+    public async Task ApproveParent_ReparentsPendingChild_ThenChildCanBeApproved()
+    {
+        const string countyAnswer = "Somogy";
+        const string cityAnswer = "Kaposvár";
+
+        var repo = CreateSeededRepo();
+        var service = CreateService(repo);
+
+        repo.Questionnaires["qnr3"] = new Questionnaire
+        {
+            Id = "qnr3",
+            SurveyId = SurveyId,
+            QuestionnaireResults =
+            [
+                new QuestionAnswer { QuestionId = "qCounty", Answer = countyAnswer },
+                new QuestionAnswer { QuestionId = "qCity", Answer = cityAnswer },
+            ],
+        };
+
+        repo.Suggestions.AddRange(
+        [
+            new DropDownSuggestion
+            {
+                Id = "ddsugg_qnr3_qCounty",
+                SurveyId = SurveyId,
+                QuestionId = "qCounty",
+                QuestionnaireId = "qnr3",
+                RawText = countyAnswer,
+                NormalizedKey = DropDownAnswerHelper.Normalize(countyAnswer),
+            },
+            new DropDownSuggestion
+            {
+                Id = "ddsugg_qnr3_qCity",
+                SurveyId = SurveyId,
+                QuestionId = "qCity",
+                ParentItemId = countyAnswer,
+                QuestionnaireId = "qnr3",
+                RawText = cityAnswer,
+                NormalizedKey = DropDownAnswerHelper.Normalize(cityAnswer),
+            },
+        ]);
+
+        var parentResult = await service.ApproveSuggestionGroupAsync(
+            SurveyId,
+            new ApproveSuggestionRequestDTO
+            {
+                QuestionId = "qCounty",
+                NormalizedKey = DropDownAnswerHelper.Normalize(countyAnswer),
+                Label = "Somogy vármegye",
+            });
+
+        parentResult.Success.Should().BeTrue();
+        parentResult.ItemId.Should().NotBeNullOrWhiteSpace();
+
+        var child = repo.Suggestions.Single(s => s.Id == "ddsugg_qnr3_qCity");
+        child.ParentItemId.Should().Be(parentResult.ItemId);
+        child.Status.Should().Be(SuggestionStatus.Pending);
+
+        var childResult = await service.ApproveSuggestionGroupAsync(
+            SurveyId,
+            new ApproveSuggestionRequestDTO
+            {
+                QuestionId = "qCity",
+                ParentItemId = child.ParentItemId,
+                NormalizedKey = DropDownAnswerHelper.Normalize(cityAnswer),
+                Label = cityAnswer,
+            });
+
+        childResult.Success.Should().BeTrue();
+        repo.Template.QuestionTemplates.Single(q => q.Id == "qCity")
+            .DropDownItems.Should().ContainSingle(item =>
+                item.Id == childResult.ItemId &&
+                item.ParentId == parentResult.ItemId);
+    }
+
+    [Test]
     public async Task Approve_RespectsCustomItemIdAndLabel()
     {
         var repo = CreateSeededRepo();
@@ -350,6 +426,28 @@ public class SuggestionModerationTests
             var set = suggestionIds.ToHashSet(StringComparer.Ordinal);
             foreach (var s in Suggestions.Where(x => set.Contains(x.Id)))
                 s.Status = status;
+            return Task.CompletedTask;
+        }
+
+        public Task ReparentPendingChildrenAsync(
+            string surveyId,
+            IReadOnlyCollection<string> childQuestionIds,
+            IReadOnlyList<DropDownSuggestion> parentSuggestions,
+            string newParentItemId)
+        {
+            foreach (var parent in parentSuggestions)
+            {
+                foreach (var child in Suggestions.Where(s =>
+                    s.SurveyId == surveyId &&
+                    s.QuestionnaireId == parent.QuestionnaireId &&
+                    childQuestionIds.Contains(s.QuestionId) &&
+                    s.Status == SuggestionStatus.Pending &&
+                    s.ParentItemId?.Trim() == parent.RawText))
+                {
+                    child.ParentItemId = newParentItemId;
+                }
+            }
+
             return Task.CompletedTask;
         }
     }

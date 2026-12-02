@@ -10,6 +10,27 @@ const apiClient = axios.create({
   },
 });
 
+let redirectingToLogin = false;
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const onDashboard = window.location.pathname.startsWith("/dashboard/");
+
+    if (onDashboard && status === 401 && !redirectingToLogin) {
+      redirectingToLogin = true;
+
+      sessionStorage.removeItem("auth");
+      sessionStorage.removeItem("student_context");
+
+      window.location.replace("/?loginRequired=1");
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 //LoginWithGoogle
 export const LoginWithGoogle = async (idToken) => {
   const { data } = await apiClient.post("/auth/google", { IdToken: idToken });
@@ -120,3 +141,56 @@ export const GenerateValidationToken = async(surveyId: string, studentEmail: str
     const { data } = await apiClient.post(`/surveys/${surveyId}/validation-token`, {studentEmail})
     return data;
 }
+
+export type SuggestionGroup = {
+  questionId: string;
+  questionText: string;
+  parentItemId: string | null;
+  normalizedKey: string;
+  displayText: string;
+  count: number;
+  aliases: string[];
+};
+
+export const getPendingSuggestions = async (surveyId: string) => {
+  const { data } = await apiClient.get<SuggestionGroup[]>(
+    `/surveys/${surveyId}/suggestions`,
+    { params: { status: "Pending" } }
+  );
+
+  return data;
+};
+
+type SuggestionTarget = Pick<
+  SuggestionGroup,
+  "questionId" | "parentItemId" | "normalizedKey"
+>;
+
+type ModerationResult = {
+  success: boolean;
+  itemId: string | null;
+};
+
+export const approveSuggestion = async (
+  surveyId: string,
+  group: SuggestionTarget,
+  label: string
+): Promise<ModerationResult> => {
+  const { data } = await apiClient.post(
+    `/surveys/${encodeURIComponent(surveyId)}/suggestions/approve`,
+    { ...group, label }
+  );
+  return data;
+};
+
+export const mapSuggestion = async (
+  surveyId: string,
+  group: SuggestionTarget,
+  targetItemId: string
+): Promise<ModerationResult> => {
+  const { data } = await apiClient.post(
+    `/surveys/${encodeURIComponent(surveyId)}/suggestions/map`,
+    { ...group, targetItemId }
+  );
+  return data;
+};
