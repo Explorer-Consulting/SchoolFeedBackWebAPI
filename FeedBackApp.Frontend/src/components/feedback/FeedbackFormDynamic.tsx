@@ -1,15 +1,15 @@
-import { useMemo, useState, useEffect, useCallback } from "react";
+import DynamicQuestion from "@/components/feedback/DynamicQuestion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
-import { Evaluation, EvaluationResponses, Question, QuestionID } from "@/models/StudentContext"
-import { toBackendPayload } from "@/utils/toBackendPayload";
 import { useReviews } from "@/hooks/useReviews";
 import { useStudentContextStore } from "@/hooks/useStudentContext";
-import DynamicQuestion from "@/components/feedback/DynamicQuestion"
-import { isNewCategory, ensureInitialAnswers, deleteHiddenAnswers, getVisibleQuestions, isMulti, clearFilteredChildren } from "@/utils/feedBackFormHelper"
+import { Evaluation, EvaluationResponses, Question, QuestionID } from "@/models/StudentContext";
+import { clearFilteredChildren, deleteHiddenAnswers, ensureInitialAnswers, getVisibleQuestions, isMulti, isNewCategory } from "@/utils/feedBackFormHelper";
+import { toBackendPayload } from "@/utils/toBackendPayload";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type FeedbackFormDynamicProps = {
     subjects: string[];
@@ -276,6 +276,11 @@ export function FeedbackFormDynamic({
                                                     value={answers[q.id] ?? (isMulti(q) ? [] : "")}
                                                     isInvalid={invalidIds.has(q.id)}
                                                     parentValue={q.parentQuestionId ? String(answers[q.parentQuestionId] ?? "") : undefined}
+                                                    parentQuestion={
+                                                        q.parentQuestionId
+                                                            ? currentEvaluation.questions.find((item) => item.id === q.parentQuestionId)
+                                                            : undefined
+                                                    }
                                                     onChange={(val) => {
                                                         setAnswers((prev) => (clearFilteredChildren(
                                                             currentEvaluation?.questions ?? [],

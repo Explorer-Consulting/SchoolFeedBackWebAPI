@@ -1,16 +1,16 @@
-import * as XLSX from "xlsx";
 import type { DropDownItem } from "@/models/StudentContext";
+import * as XLSX from "xlsx";
 
 function parseDropDownItems(
   cell: unknown,
   question: string,
-  requireParent = false
+  requireParent = false,
 ): DropDownItem[] {
   const text = String(cell ?? "").trim();
 
   if (!text) {
     throw new Error(
-      `A dropdown kérdéshez nincsenek lehetőségek: "${question}".`
+      `A dropdown kérdéshez nincsenek lehetőségek: "${question}".`,
     );
   }
 
@@ -23,7 +23,7 @@ function parseDropDownItems(
       if (colonIndex === -1) {
         throw new Error(
           `Hibás szűrt dropdown elem: "${entry}" a(z) "${question}" kérdésnél. ` +
-          `Elvárt formátum: szülőAzonosító:azonosító=felirat.`
+            `Elvárt formátum: szülőAzonosító:azonosító=felirat.`,
         );
       }
       parentId = entry.slice(0, colonIndex).trim();
@@ -35,7 +35,7 @@ function parseDropDownItems(
     if (separatorIndex === -1) {
       throw new Error(
         `Hibás dropdown elem: "${entry}" a(z) "${question}" kérdésnél. ` +
-        `Elvárt formátum: azonosító=felirat.`
+          `Elvárt formátum: azonosító=felirat.`,
       );
     }
 
@@ -44,7 +44,7 @@ function parseDropDownItems(
 
     if (!id || !label) {
       throw new Error(
-        `A dropdown elem azonosítója és felirata is kötelező: "${question}".`
+        `A dropdown elem azonosítója és felirata is kötelező: "${question}".`,
       );
     }
 
@@ -55,14 +55,19 @@ function parseDropDownItems(
 
   if (uniqueIds.size !== items.length) {
     throw new Error(
-      `Ismétlődő dropdown-azonosító a(z) "${question}" kérdésnél.`
+      `Ismétlődő dropdown-azonosító a(z) "${question}" kérdésnél.`,
     );
   }
 
   return items;
 }
 
-export function parseExcel(file: File, startDate: string, endDate: string, title: string) {
+export function parseExcel(
+  file: File,
+  startDate: string,
+  endDate: string,
+  title: string,
+) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -71,17 +76,22 @@ export function parseExcel(file: File, startDate: string, endDate: string, title
         const workbook = XLSX.read(data, { type: "array" });
 
         // --- StudentSets: every sheet that is not in the reserved array
-        const reserved = ["questionnaireTemplate", "teachers", "questionnaireCreationParams", "sheetList"];
-        const studentSets = workbook.SheetNames
-          .filter((name) => !reserved.includes(name))
-          .map((setId) => {
-            const sheet = workbook.Sheets[setId];
-            const rows = XLSX.utils.sheet_to_json<any>(sheet);
-            return {
-              setId,
-              studentEmails: rows.map((row) => row.studentEmails),
-            };
-          });
+        const reserved = [
+          "questionnaireTemplate",
+          "teachers",
+          "questionnaireCreationParams",
+          "sheetList",
+        ];
+        const studentSets = workbook.SheetNames.filter(
+          (name) => !reserved.includes(name),
+        ).map((setId) => {
+          const sheet = workbook.Sheets[setId];
+          const rows = XLSX.utils.sheet_to_json<any>(sheet);
+          return {
+            setId,
+            studentEmails: rows.map((row) => row.studentEmails),
+          };
+        });
 
         // --- questionnaireTemplate
         const templateSheet = workbook.Sheets["questionnaireTemplate"];
@@ -90,16 +100,19 @@ export function parseExcel(file: File, startDate: string, endDate: string, title
         const questionnaireTemplate = rawTemplate.map((row) => {
           const isDropDown = row.type === "DropDown";
           const isFilteredDropDown = row.type === "FilteredDropDown";
-          
+
           // answerOptions
-          const answerOptions = !isDropDown && !isFilteredDropDown && row.answerOptions
-            ? row.answerOptions.split(";").map((o: string) => o.trim())
-            : undefined;
+          const answerOptions =
+            !isDropDown && !isFilteredDropDown && row.answerOptions
+              ? row.answerOptions.split(";").map((o: string) => o.trim())
+              : undefined;
 
           const rawMaxSelections = String(row.maxSelections ?? "").trim();
-          const maxSelections = rawMaxSelections === "" ? undefined : Number(rawMaxSelections);
+          const maxSelections =
+            rawMaxSelections === "" ? undefined : Number(rawMaxSelections);
 
-          if (maxSelections !== undefined &&
+          if (
+            maxSelections !== undefined &&
             (row.type !== "MultipleChoice" ||
               !Number.isInteger(maxSelections) ||
               maxSelections < 1 ||
@@ -107,33 +120,39 @@ export function parseExcel(file: File, startDate: string, endDate: string, title
           ) {
             throw new Error(
               `A(z) „${row.question}” kérdésnél a maxSelections csak MultipleChoice típushoz adható meg, ` +
-                `és 1 és a válaszlehetőségek száma közötti egész számnak kell lennie.`
+                `és 1 és a válaszlehetőségek száma közötti egész számnak kell lennie.`,
             );
           }
 
           // dropDownItems
-          const dropDownItems = isDropDown || isFilteredDropDown
-            ? parseDropDownItems(
-                row.answerOptions,
-                String(row.question ?? ""),
-                isFilteredDropDown
-              )
-            : undefined;
+          const dropDownItems =
+            isDropDown || isFilteredDropDown
+              ? parseDropDownItems(
+                  row.answerOptions,
+                  String(row.question ?? ""),
+                  isFilteredDropDown,
+                )
+              : undefined;
 
-          const parentQuestionId = isFilteredDropDown && row.parentQuestion
-            ? `q${Number(row.parentQuestion) - 1}`
-            : undefined;
-          
+          const parentQuestionId =
+            isFilteredDropDown && row.parentQuestion
+              ? `q${Number(row.parentQuestion) - 1}`
+              : undefined;
+
           if (isFilteredDropDown && !parentQuestionId) {
-             throw new Error(`A szűrt dropdown kérdésnél kötelező a parentQuestion oszlop: "${row.question}".`);
+            throw new Error(
+              `A szűrt dropdown kérdésnél kötelező a parentQuestion oszlop: "${row.question}".`,
+            );
           }
 
-          const rawAllowOther = String(row.allowOther ?? row.AllowOther ?? "").trim().toLowerCase();
+          const rawAllowOther = String(row.allowOther ?? row.AllowOther ?? "")
+            .trim()
+            .toLowerCase();
           const allowOther = rawAllowOther === "true" || rawAllowOther === "1";
 
           if (allowOther && !isDropDown && !isFilteredDropDown) {
             throw new Error(
-              `A(z) „${row.question}” kérdésnél az allowOther csak DropDown vagy FilteredDropDown típushoz adható meg.`
+              `A(z) „${row.question}” kérdésnél az allowOther csak DropDown vagy FilteredDropDown típushoz adható meg.`,
             );
           }
 
@@ -144,23 +163,51 @@ export function parseExcel(file: File, startDate: string, endDate: string, title
             if (match) {
               dependency = {
                 id: `q${match[1] - 1}`,
-                answerConditions: match[2].split(";").map((o: string) => o.trim()),
+                answerConditions: match[2]
+                  .split(";")
+                  .map((o: string) => o.trim()),
               };
             }
           }
-          
+
           return {
             question: row.question,
             type: row.type,
-            category: row.category ? String(row.category) : "",  
-            ...(row.description ? { description: String(row.description) } : {}),
+            category: row.category ? String(row.category) : "",
+            ...(row.description
+              ? { description: String(row.description) }
+              : {}),
             ...(answerOptions ? { answerOptions } : {}),
-            ...(maxSelections === undefined ? {} : {maxSelections}),
+            ...(maxSelections === undefined ? {} : { maxSelections }),
             ...(dropDownItems ? { dropDownItems } : {}),
             ...(allowOther ? { allowOther } : {}),
             ...(dependency ? { dependency } : {}),
             ...(parentQuestionId ? { parentQuestionId } : {}),
           };
+        });
+
+        questionnaireTemplate.forEach((child) => {
+          if (child.type !== "FilteredDropDown" || !child.parentQuestionId)
+            return;
+
+          const parentIndex = Number(child.parentQuestionId.slice(1));
+          const parent = questionnaireTemplate[parentIndex];
+
+          if (
+            !parent ||
+            !["DropDown", "FilteredDropDown"].includes(parent.type)
+          ) {
+            throw new Error(
+              `A(z) "${child.question}" szűrt dropdown szülője nem létező dropdown kérdés.`,
+            );
+          }
+
+          if (parent.allowOther && !child.allowOther) {
+            throw new Error(
+              `A(z) "${parent.question}" kérdés engedi az Other választ, ezért a hozzá tartozó ` +
+                `"${child.question}" FilteredDropDown kérdésnél is allowOther=true szükséges.`,
+            );
+          }
         });
 
         // --- teachers
@@ -176,19 +223,22 @@ export function parseExcel(file: File, startDate: string, endDate: string, title
         const rawQCP = XLSX.utils.sheet_to_json<any[]>(qcpSheet, { header: 1 }); // minden sor tömbként
 
         const questionnaireCreationParams = rawQCP
-          .slice(1) 
+          .slice(1)
           .filter((row) => {
             // in the first 2 cols. has to be a value
-            return (row[0] && row[0].toString().trim() !== "") || (row[1] && row[1].toString().trim() !== "") || row.slice(2).some((cell) => cell && cell.toString().trim() !== "");
+            return (
+              (row[0] && row[0].toString().trim() !== "") ||
+              (row[1] && row[1].toString().trim() !== "") ||
+              row.slice(2).some((cell) => cell && cell.toString().trim() !== "")
+            );
           })
           .map((row) => ({
             teacherEmail: row[0] || "",
             subjectName: row[1] || "",
             studentSetIds: row
-              .slice(2)       
-              .filter((cell) => cell && cell.toString().trim() !== ""), 
+              .slice(2)
+              .filter((cell) => cell && cell.toString().trim() !== ""),
           }));
-
 
         const payload = {
           startDate,

@@ -223,5 +223,47 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
 
             return existingId is not null;
         }
+
+        public async Task ReparentPendingChildrenAsync(
+            string surveyId,
+            IReadOnlyCollection<string> childQuestionIds,
+            IReadOnlyList<DropDownSuggestion> parentSuggestions,
+            string newParentItemId)
+        {
+            if (childQuestionIds.Count == 0 || parentSuggestions.Count == 0)
+                return;
+
+            var oldAnswers = parentSuggestions.ToDictionary(
+                suggestion => suggestion.QuestionnaireId,
+                suggestion => suggestion.RawText,
+                StringComparer.Ordinal);
+
+            var children = await db.Set<DropDownSuggestion>()
+                .Where(suggestion =>
+                    suggestion.SurveyId == surveyId &&
+                    suggestion.Status == SuggestionStatus.Pending)
+                .ToListAsync();
+
+            var changed = false;
+
+            foreach (var child in children)
+            {
+                if (!childQuestionIds.Contains(child.QuestionId) ||
+                    !oldAnswers.TryGetValue(child.QuestionnaireId, out var oldAnswer) ||
+                    !string.Equals(
+                        child.ParentItemId?.Trim(),
+                        oldAnswer,
+                        StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                child.ParentItemId = newParentItemId;
+                changed = true;
+            }
+
+            if (changed)
+                await db.SaveChangesAsync();
+        }
     }
 }

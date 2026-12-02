@@ -249,6 +249,15 @@ namespace Application.Services
                 request.QuestionId,
                 newItem.Id);
 
+            await repo.ReparentPendingChildrenAsync(
+                surveyId,
+                template.QuestionTemplates
+                    .Where(q => q.ParentQuestionId == request.QuestionId)
+                    .Select(q => q.Id)
+                    .ToArray(),
+                pending,
+                newItem.Id);
+
             await repo.UpdateStatusAsync(
                 pending.Select(s => s.Id),
                 SuggestionStatus.Approved);
@@ -313,6 +322,15 @@ namespace Application.Services
             var updatedQuestionnaires = await repo.RewriteQuestionnaireAnswersAsync(
                 pending.Select(s => s.QuestionnaireId),
                 request.QuestionId,
+                targetItem.Id);
+
+            await repo.ReparentPendingChildrenAsync(
+                surveyId,
+                template.QuestionTemplates
+                    .Where(q => q.ParentQuestionId == request.QuestionId)
+                    .Select(q => q.Id)
+                    .ToArray(),
+                pending,
                 targetItem.Id);
 
             await repo.UpdateStatusAsync(

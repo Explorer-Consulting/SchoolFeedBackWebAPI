@@ -230,6 +230,13 @@ public class SuggestionGroupingTests
 
         public Task UpdateStatusAsync(IEnumerable<string> suggestionIds, SuggestionStatus status)
             => Task.CompletedTask;
+
+        public Task ReparentPendingChildrenAsync(
+            string surveyId,
+            IReadOnlyCollection<string> childQuestionIds,
+            IReadOnlyList<DropDownSuggestion> parentSuggestions,
+            string newParentItemId)
+            => Task.CompletedTask;
     }
 
     private sealed class FakeQueue : ISuggestionNotificationQueue

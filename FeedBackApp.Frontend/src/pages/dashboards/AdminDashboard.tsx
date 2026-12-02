@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useReviews } from "@/hooks/useReviews";
 import { parseExcel } from "@/utils/parseExcel";
 import { useAuthStore } from "@/hooks/useAuth";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import SavedSelfSignInLinks from "@/components/ui/saved-self-sign-in-links";
 import { selfSignInLinkStorage } from "@/utils/selfSignInLinkStorage";
 import QrCodeModal from "@/components/ui/qr-code-modal";
@@ -13,6 +13,7 @@ import { isDateValid } from "@/utils/utils";
 import axios from "axios";
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [startDate, setStartDate] = useState<Date | undefined>();
   const user = useAuthStore((s) => s.user);
   const [endDate, setEndDate] = useState<Date | undefined>();
@@ -106,12 +107,18 @@ export default function AdminDashboard() {
       return;
     }
 
+    const startDay = startDate.toISOString().slice(0, 10);
+    const endDay = endDate.toISOString().slice(0, 10);
+
+    const startsAt = new Date(`${startDay}T00:00:00`).toISOString();
+    const endsAt = new Date(`${endDay}T23:59:59.999`).toISOString();
+
     let payload;
     try {
       payload = await parseExcel(
         file,
-        startDate.toISOString().split("T")[0],
-        endDate.toISOString().split("T")[0],
+        startsAt,
+        endsAt,
         title,
       );
       payload = { ...payload, requireValidation };
@@ -337,8 +344,8 @@ export default function AdminDashboard() {
         </select>
       </CardContent>
 
-      <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
-        <Button
+      <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+          <Button
           className="w-full sm:w-auto"
           onClick={handleGenerateReports}
           disabled={
@@ -382,6 +389,20 @@ export default function AdminDashboard() {
             QR kód generálása
           </Button>
         )}
+        <Button
+          type="button"
+          className="w-full sm:w-auto"
+          disabled={!selectedQuestionnaireId || isLoadingAdminSurveys}
+          onClick={() => {
+            if (selectedQuestionnaireId) {
+              navigate(
+                `/dashboard/admin/suggestions?surveyId=${encodeURIComponent(selectedQuestionnaireId)}`
+              );
+            }
+          }}
+        >
+          Javaslatok elbírálása
+        </Button>
       </div>
       {requireValidation && (
         <>
