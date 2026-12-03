@@ -94,7 +94,18 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                     else if (rowType == RowType.Option)
                     {
                         // Options always get style 3 (italic, light background)
-                        excelRow.Append(CreateTextCell(row[c], styleIndex: 3));
+                        // Export dropdown response counts as numeric cells.
+                        bool isDropDownCount = (questionType is QuestionType.DropDown or QuestionType.FilteredDropDown) && c == 3;
+
+                        if (isDropDownCount &&
+                            int.TryParse(row[c], NumberStyles.Integer, CultureInfo.InvariantCulture, out var count))
+                        {
+                            excelRow.Append(CreateNumberCell(count, styleIndex: 3));
+                        }
+                        else
+                        {
+                            excelRow.Append(CreateTextCell(row[c], styleIndex: 3));
+                        }
                     }
                     else if (IsNumericColumn(c) &&
                              double.TryParse(row[c], NumberStyles.Any, CultureInfo.InvariantCulture, out var num))

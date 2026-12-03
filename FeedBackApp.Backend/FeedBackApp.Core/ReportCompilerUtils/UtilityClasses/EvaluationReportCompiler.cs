@@ -280,9 +280,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                                 [.. q.DropDownItems],
                                 data);
 
-                            var source = evaluate
-                                ? evaluation.EvaluateData()
-                                : evaluation;
+                            var source = evaluation.EvaluateData();
 
                             document.ReportComponents.Add(source.CompileComponent());
                             break;
@@ -380,7 +378,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                     MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     FileName = fileName,
                     Author = "Explorer Consulting",
-                    InstitutionName= institutionName,
+                    InstitutionName = institutionName,
                     BLOB_URI = string.Empty
                 };
 
