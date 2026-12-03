@@ -7,6 +7,9 @@ namespace FeedBackApp.Core.Model
 {
     public static class AnswerFormats
     {
+        public const int OpenEndedMinLength = 20;
+        public const int OpenEndedMaxLength = 300;
+
         public const string DateFormat = "yyyy-MM-dd";
 
         public static bool TryParseNumber(string? s, out double value) =>

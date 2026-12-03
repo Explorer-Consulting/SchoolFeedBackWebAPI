@@ -33,10 +33,10 @@ namespace Application.Validation.SubmitValidation
                         case QuestionType.OpenEnded:
                             if (string.IsNullOrWhiteSpace(answer))
                                 context.AddFailure("Answer", $"Answer cannot be empty for '{template.Question}-{template.Id}'.");
-                            else if (answer.Length < 20)
-                                context.AddFailure("Answer", $"Answer cannot be less than 20 characters for '{template.Question}-{template.Id}'.");
-                            else if (answer.Length > 300)
-                                context.AddFailure("Answer", $"Answer cannot be longer than 300 characters for '{template.Question}-{template.Id}'.");
+                            else if (answer.Length < AnswerFormats.OpenEndedMinLength)
+                                context.AddFailure("Answer", $"Answer cannot be less than {AnswerFormats.OpenEndedMinLength} characters for '{template.Question}-{template.Id}'.");
+                            else if (answer.Length > AnswerFormats.OpenEndedMaxLength)
+                                context.AddFailure("Answer", $"Answer cannot be longer than {AnswerFormats.OpenEndedMaxLength} characters for '{template.Question}-{template.Id}'.");
                             break;
 
                         case QuestionType.MultinomialSingleChoice:
