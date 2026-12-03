@@ -97,10 +97,10 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 j++;
                             }
 
-                            AddBlock(l.QuestionId, QuestionType.LikertScaleOneToFive, headerRows, answerRows,optionRows);
+                            AddBlock(l.QuestionId, QuestionType.LikertScaleOneToFive, headerRows, answerRows, optionRows);
                             break;
                         }
-                        
+
                     case SingleChoiceEvaluationData s when s.Type == SingleChoice.REGULAR:
                         {
                             var headerRows = new List<List<string>>
@@ -112,7 +112,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             {
                                 new List<string> { "Opciók:","1", s.QuestionOptions[0] }
                             };
-        
+
                             for (int i = 1; i < s.QuestionOptions.Length; i++)
                             {
                                 optionRows.Add(new List<string> { string.Empty, $"{i + 1}", s.QuestionOptions[i] });
@@ -126,7 +126,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             int j = 1;
                             foreach (var answer in s.QuestionOptionAnswers)
                             {
-                                answerRows.Add( new List<string> { j.ToString(), answer.ToString(CultureInfo.InvariantCulture) });
+                                answerRows.Add(new List<string> { j.ToString(), answer.ToString(CultureInfo.InvariantCulture) });
                                 j++;
                             }
 
@@ -151,7 +151,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             {
                                 optionRows.Add(new List<string> { string.Empty, $"{i + 1}", s.QuestionOptions[i] });
                             }
-                
+
                             int otherIndex = s.QuestionOptions.Length + 1;
                             int nextRow = 1;
 
@@ -177,7 +177,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             AddBlock(s.QuestionId, QuestionType.MultiNomialSingleChoiceOther, headerRows, answerRows, optionRows);
                             break;
                         }
-                     
+
                     case MultipleChoiceEvaluationData m:
                         {
 
@@ -186,7 +186,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 new List<string> { "Kérdés", m.QuestionStatement }
                             };
 
-                      
+
                             var optionRows = new List<List<string>>
                             {
                                 new List<string> { "Opciók:", "1", m.AnswerOptions[0] }
@@ -197,7 +197,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 optionRows.Add(new List<string> { string.Empty, (i + 1).ToString(), m.AnswerOptions[i] });
                             }
 
-                            var matrixHeader = new List<string> {"Sorszám/Opciók" };
+                            var matrixHeader = new List<string> { "Sorszám/Opciók" };
                             for (int i = 1; i <= m.AnswerOptions.Length; i++)
                             {
                                 matrixHeader.Add(i.ToString());
@@ -205,7 +205,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var answerRows = new List<List<string>>
                             {
-                                matrixHeader 
+                                matrixHeader
                             };
 
                             int respondentNumber = 1;
@@ -222,12 +222,12 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 answerRows.Add(row);
                                 respondentNumber++;
                             }
-                    
+
 
                             AddBlock(m.QuestionId, QuestionType.MultipleChoice, headerRows, answerRows, optionRows);
                             break;
                         }
-                       
+
                     case OpenEndedEvaluationData o:
                         {
                             var headerRows = new List<List<string>>
@@ -243,7 +243,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             int i = 1;
                             foreach (var answer in o.Answers)
                             {
-                                answerRows.Add( new List<string> { i.ToString(), answer });
+                                answerRows.Add(new List<string> { i.ToString(), answer });
                                 i++;
                             }
                             AddBlock(o.QuestionId, QuestionType.OpenEnded, headerRows, answerRows);
@@ -281,7 +281,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var optionRows = new List<List<string>>
                             {
-                                new() { "Lehetőségek", "Azonosító", "Felirat" }
+                                new() { "Lehetőségek", "Azonosító", "Felirat", "Válaszok száma" }
                             };
 
                             foreach (var item in dropdown.Items)
@@ -290,7 +290,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 {
                                     string.Empty,
                                     item.Id,
-                                    item.Label
+                                    item.Label,
+                                    dropdown.Frequencies[item.Id].ToString(CultureInfo.InvariantCulture)
                                 });
                             }
 
