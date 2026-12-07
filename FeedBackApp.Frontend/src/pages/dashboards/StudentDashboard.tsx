@@ -4,16 +4,19 @@ import { useAuthStore } from '@/hooks/useAuth'
 import { useStudentContextStore } from "@/hooks/useStudentContext";
 import { toStudentContext } from "@/utils/toStudentContext";
 import { Navigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { FeedbackFormDynamic } from "@/components/feedback/FeedbackFormDynamic";
 import { getUnansweredCount } from "@/utils/utils.ts"
 import { useEffect, useState, useRef } from "react";
 import { celebrateConfettiRed } from "@/utils/celebrate";
 import QrCodeModal from "@/components/ui/qr-code-modal";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { tenant } from "@/tenant"
 
 export default function StudentDashboard() {
+  const { t, i18n } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
   const {
@@ -31,10 +34,11 @@ export default function StudentDashboard() {
     questionnaires,
     isLoadingQuestionnaire,
     isErrorQuestionnaire,
-    refetchQuestionnaires ,
+    refetchQuestionnaires,
     generateValidationToken,
-    isGeneratingValidationToken } = useReviews(selectedSurveyId ?? undefined);
-  
+    isGeneratingValidationToken,
+  } = useReviews(selectedSurveyId ?? undefined);
+
   const [validationToken, setValidationToken] = useState<string | null>(null);
   const requireValidation = import.meta.env.VITE_REQUIRE_VALIDATION === "true";
 
@@ -48,9 +52,7 @@ export default function StudentDashboard() {
     refetchSurveys();
   }, [refetchSurveys]);
 
-  // stores the previous unanswered count, so we can detect the moment it drops from >0 to 0
   const prevUnansweredRef = useRef<number | null>(null);
-  // stores the last survey we were looking at, so switching from an unfinished to an already-submitted one, doesn't trigger confetti
   const prevSurveyIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -60,13 +62,13 @@ export default function StudentDashboard() {
     const prevUnanswered = prevUnansweredRef.current;
     const sameSurvey = prevSurveyIdRef.current === selectedSurveyId;
 
-    if(sameSurvey && prevUnanswered !== null && prevUnanswered > 0 && unanswered === 0){
+    if (sameSurvey && prevUnanswered !== null && prevUnanswered > 0 && unanswered === 0) {
       celebrateConfettiRed();
     }
-    
+
     prevUnansweredRef.current = unanswered;
     prevSurveyIdRef.current = selectedSurveyId;
-  }, [context]);
+  }, [context, selectedSurveyId]);
 
   if (!user) {
     return <Navigate to="/" replace />;
@@ -75,18 +77,22 @@ export default function StudentDashboard() {
   if (user.role !== "Student") {
     return <Navigate to="/no-access" replace />
   }
-  
+
   return (
     <main className="container mx-auto px-6 py-10 space-y-10">
       <header className="mb-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-800">
-            Üdv, <span className="text-primary">{user.firstName}</span>!
+            {t("student.welcome", { name: "" }).replace("!", "")}
+            <span className="text-primary">{user.firstName}</span>!
           </h1>
-          <img
-            src={import.meta.env.VITE_DASHBOARD_IMAGE_PATH}
-            className="block shrink-0 object-contain h-auto w-[120px] sm:w-[180px] md:w-[260px] lg:w-[320px] xl:w-[380px]"
-          />
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <img
+              src={import.meta.env.VITE_DASHBOARD_IMAGE_PATH}
+              className="block shrink-0 object-contain h-auto w-[120px] sm:w-[180px] md:w-[260px] lg:w-[320px] xl:w-[380px]"
+            />
+          </div>
         </div>
       </header>
 
@@ -104,43 +110,45 @@ export default function StudentDashboard() {
 
         <Card>
           <CardHeader id="topList">
-            <CardTitle>Kérdőívek listája</CardTitle>
+            <CardTitle>{t("student.surveysTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {isErrorSurveys ? (
               <div role="alert" className="space-y-2">
-                <p>Nem sikerült betölteni a kérdőívek listáját.</p>
-                <Button onClick={() => refetchSurveys()}>Újrapróbálás</Button>
+                <p>{t("student.loadSurveysError")}</p>
+                <Button onClick={() => refetchSurveys()}>{t("student.retry")}</Button>
               </div>
             ) : isLoadingSurveys || !querySurveys ? (
-              <p className="text-sm text-muted-foreground">Betöltés...</p>
+              <p className="text-sm text-muted-foreground">{t("student.loading")}</p>
             ) : (
               <ul className="space-y-2">
-              {querySurveys.map(s => {
-                const selected = selectedSurveyId === s.id;
-                return (
-                  <li key={s.id}>
-                  <button
-                  type="button"
-                      onClick={() => setSelectedSurveyId(s.id)}
-                      className={`w-full text-left px-3 py-2 rounded-md transition ${selected ? "bg-primary text-white" : "bg-muted hover:bg-accent"
-                        }`}
-                    >
-                      <div className="font-medium">{s.title}</div>
-                      {s.endDate && (
-                        <div className="text-xs opacity-80">
-                          Lejárat: {new Date(s.endDate).toLocaleDateString()}
-                        </div>
-                      )}
+                {querySurveys.map(s => {
+                  const selected = selectedSurveyId === s.id;
+                  return (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSurveyId(s.id)}
+                        className={`w-full text-left px-3 py-2 rounded-md transition ${selected ? "bg-primary text-white" : "bg-muted hover:bg-accent"
+                          }`}
+                      >
+                        <div className="font-medium">{s.title}</div>
+                        {s.endDate && (
+                          <div className="text-xs opacity-80">
+                            {t("student.deadline", {
+                              date: new Date(s.endDate).toLocaleDateString(i18n.language),
+                            })}
+                          </div>
+                        )}
                       </button>
-                      </li>
-                    );
-                  })}
-                  {querySurveys.length === 0 && (
-                    <li className="text-sm text-muted-foreground">Jelenleg nincs aktív kérdőív.</li>
-                  )}
+                    </li>
+                  );
+                })}
+                {querySurveys.length === 0 && (
+                  <li className="text-sm text-muted-foreground">{t("student.noActiveSurveys")}</li>
+                )}
               </ul>
-          )}
+            )}
           </CardContent>
         </Card>
       </section>
@@ -149,27 +157,27 @@ export default function StudentDashboard() {
         {!selectedSurveyId ? (
           <Card>
             <CardHeader>
-              <CardTitle>Nincs kiválasztott kérdőív</CardTitle>
+              <CardTitle>{t("student.noSurveySelectedTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="text-muted-foreground py-4">
-              Kérjük, válassz ki egy kérdőívet!
+              {t("student.noSurveySelectedText")}
             </CardContent>
           </Card>
         ) : isErrorQuestionnaire ? (
           <Card>
             <CardContent className="space-y-2 py-4" role="alert">
-              <p>Nem sikerült betölteni a kiválasztott kérdőívet.</p>
-              <Button onClick={() => refetchQuestionnaires()}>Újrapróbálás</Button>
+              <p>{t("student.loadQuestionnaireError")}</p>
+              <Button onClick={() => refetchQuestionnaires()}>{t("student.retry")}</Button>
             </CardContent>
           </Card>
         ) : isLoadingQuestionnaire || !context ? (
-          <p className="text-sm text-muted-foreground">A kérdőív betöltése...</p>
+          <p className="text-sm text-muted-foreground">{t("student.loadingQuestionnaire")}</p>
         ) : context.subjects.length > 0 ? (
           <>
             <Card>
               <CardContent className="py-4 text-muted-foreground">
                 <p className="text-sm sm:text-base">
-                  Kitöltetlen kérdőívek száma: <b><i>{getUnansweredCount(context)}</i></b>
+                  {t("student.unansweredCount", { count: getUnansweredCount(context) })}
                 </p>
               </CardContent>
             </Card>
@@ -185,35 +193,35 @@ export default function StudentDashboard() {
         ) : (
           <Card>
             <CardHeader>
-              <CardTitle>Kérdőív kitöltve</CardTitle>
+              <CardTitle>{t("student.completedTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="text-muted-foreground py-4">
               <p>
-              Ezt a kérdőívet már kitöltötted. Köszönjük a visszajelzést!
+                {t("student.completedText")}
               </p>
-                {requireValidation && getUnansweredCount(context) === 0 && (
-                  <Button
-                    disabled={isGeneratingValidationToken}
-                    onClick={() => {
-                      if(!selectedSurveyId || !user) return;
-                      generateValidationToken(
-                         {surveyId: selectedSurveyId, studentEmail: user.email},
-                         {
-                            onSuccess: (data) =>{
-                              if(data?.validationToken){
-                                setValidationToken(data.validationToken)
-                              } else{
-                                toast.error(data?.message ?? "Nem sikerült létrehozni a validációs QR-kódot")
-                              }
-                            },
-                              onError: () => toast.error("Hiba történt a QR-kód létrehozásakor")
-                         }
-                      );
-                    }}
-                  >
-                    QR kód megjelenítése
-                  </Button>
-                )}
+              {requireValidation && getUnansweredCount(context) === 0 && (
+                <Button
+                  disabled={isGeneratingValidationToken}
+                  onClick={() => {
+                    if (!selectedSurveyId || !user) return;
+                    generateValidationToken(
+                      { surveyId: selectedSurveyId, studentEmail: user.email },
+                      {
+                        onSuccess: (data) => {
+                          if (data?.validationToken) {
+                            setValidationToken(data.validationToken)
+                          } else {
+                            toast.error(data?.message ?? t("student.qrTokenFailed"))
+                          }
+                        },
+                        onError: () => toast.error(t("student.qrTokenError"))
+                      }
+                    );
+                  }}
+                >
+                  {t("student.showQrCode")}
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}
@@ -222,10 +230,9 @@ export default function StudentDashboard() {
         isOpen={!!validationToken}
         onClose={() => setValidationToken(null)}
         url={JSON.stringify({ id: validationToken })}
-        title="Kérdőívek validálása"
+        title={t("student.validateModalTitle")}
         showActions={false}
       />
     </main>
   );
-
 }

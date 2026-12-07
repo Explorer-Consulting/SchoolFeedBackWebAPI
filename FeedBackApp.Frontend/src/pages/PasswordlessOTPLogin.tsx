@@ -1,9 +1,11 @@
 import { useNavigate, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useReviews } from '@/hooks/useReviews'
 import { useAuthStore } from '@/hooks/useAuth'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { LanguageSwitcher } from '@/components/ui/language-switcher'
 import { Loader2, Mail, ArrowLeft } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useToast } from '@/hooks/useToast'
@@ -12,6 +14,7 @@ import { User, Role } from '@/models/User'
 export default function PasswordlessOTPLogin() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { t } = useTranslation()
   const setUser = useAuthStore((state) => state.setUser)
   const [otp, setOtp] = useState('')
   const [email, setEmail] = useState<string>('')
@@ -20,12 +23,10 @@ export default function PasswordlessOTPLogin() {
   const { sendOTP, isSendingOTP, verifyOTP, isVerifyingOTP } = useReviews()
 
   useEffect(() => {
-    // Get email from navigation state
     const stateEmail = location.state?.email
     if (stateEmail) {
       setEmail(stateEmail)
     } else {
-      // If no email in state, redirect back to home
       navigate('/')
     }
   }, [location.state, navigate])
@@ -36,14 +37,14 @@ export default function PasswordlessOTPLogin() {
     sendOTP(email, {
       onSuccess: () => {
         toast({
-          title: "Új kód elküldve",
-          description: `Az új OTP kódot elküldtük a következő címre: ${email}`,
+          title: t('auth.otpResentTitle'),
+          description: t('auth.otpResentDescription', { email }),
         })
       },
       onError: (e: any) => {
         toast({
-          title: "Hiba",
-          description: e.response?.data?.message || "Nem sikerült elküldeni az új kódot. Kérjük, próbálja újra.",
+          title: t('auth.errorTitle'),
+          description: e.response?.data?.message || t('auth.otpResendFailed'),
           variant: "destructive"
         })
       }
@@ -53,8 +54,8 @@ export default function PasswordlessOTPLogin() {
   const handleVerifyOTP = () => {
     if (!otp || otp.length < 6 || !email) {
       toast({
-        title: "Hiba",
-        description: "Kérjük, adjon meg egy érvényes OTP kódot",
+        title: t('auth.errorTitle'),
+        description: t('auth.invalidOtpCode'),
         variant: "destructive"
       })
       return
@@ -62,23 +63,20 @@ export default function PasswordlessOTPLogin() {
 
     verifyOTP({ email, code: otp }, {
       onSuccess: (data: any) => {
-        // Create user object from response
         const user: User = {
           email: data.email,
           role: data.role === 'Admin' ? Role.Admin : Role.Student,
-          firstName: '', // OTP login doesn't provide name
+          firstName: '',
           lastName: ''
         }
-        
-        // Store user in auth store
+
         setUser(user)
-        
+
         toast({
-          title: "Sikeres bejelentkezés",
-          description: `Üdvözöljük, ${data.email}!`,
+          title: t('auth.loginSuccessTitle'),
+          description: t('auth.loginSuccessDescription', { email: data.email }),
         })
-        
-        // Redirect based on role
+
         setTimeout(() => {
           if (data.role === 'Admin') {
             navigate('/dashboard/admin')
@@ -89,11 +87,10 @@ export default function PasswordlessOTPLogin() {
       },
       onError: (e: any) => {
         toast({
-          title: "Hiba",
-          description: e.response?.data?.message || "Érvénytelen vagy lejárt OTP kód. Kérjük, próbálja újra.",
+          title: t('auth.errorTitle'),
+          description: e.response?.data?.message || t('auth.invalidOrExpiredOtp'),
           variant: "destructive"
         })
-        // Clear OTP on error
         setOtp('')
       }
     })
@@ -101,93 +98,95 @@ export default function PasswordlessOTPLogin() {
 
   return (
     <main className="min-h-screen grid place-items-center px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">OTP Ellenőrzés</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Kérjük, adja meg az elküldött OTP kódot
-          </p>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-6">
-          {email && (
-            <div className="flex items-center gap-2 justify-center p-3 bg-muted rounded-md">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <div className="text-center">
-                <p className="text-xs text-muted-foreground">Email cím</p>
-                <p className="text-sm font-medium">{email}</p>
+      <div className="w-full max-w-sm flex flex-col gap-3">
+        <div className="flex justify-end">
+          <LanguageSwitcher />
+        </div>
+        <Card className="w-full">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">{t('auth.otpVerifyTitle')}</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {t('auth.otpVerifySubtitle')}
+            </p>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-6">
+            {email && (
+              <div className="flex items-center gap-2 justify-center p-3 bg-muted rounded-md">
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground">{t('auth.emailLabel')}</p>
+                  <p className="text-sm font-medium">{email}</p>
+                </div>
               </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <label htmlFor="otp" className="text-sm font-medium">
-              OTP kód
-            </label>
-            <Input
-              id="otp"
-              type="text"
-              placeholder="000000"
-              value={otp}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, '').slice(0, 6)
-                setOtp(value)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  handleVerifyOTP()
-                }
-              }}
-              maxLength={6}
-              className="text-center text-2xl tracking-[0.5em] font-mono h-14"
-            />
-          </div>
-
-          <Button
-            onClick={handleVerifyOTP}
-            disabled={!otp || otp.length < 6 || isVerifyingOTP}
-            className="w-full"
-            size="lg"
-          >
-            {isVerifyingOTP ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Ellenőrzés...
-              </>
-            ) : (
-              'Ellenőrzés'
             )}
-          </Button>
 
-          <div className="text-center space-y-2">
-            <button
-              onClick={handleResendOTP}
-              disabled={isSendingOTP || !email}
-              className="text-sm text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            <div className="space-y-2">
+              <label htmlFor="otp" className="text-sm font-medium">
+                {t('auth.otpCodeLabel')}
+              </label>
+              <Input
+                id="otp"
+                type="text"
+                placeholder="000000"
+                value={otp}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '').slice(0, 6)
+                  setOtp(value)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleVerifyOTP()
+                  }
+                }}
+                maxLength={6}
+                className="text-center text-2xl tracking-[0.5em] font-mono h-14"
+              />
+            </div>
+
+            <Button
+              onClick={handleVerifyOTP}
+              disabled={!otp || otp.length < 6 || isVerifyingOTP}
+              className="w-full"
+              size="lg"
             >
-              {isSendingOTP ? (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Új kód küldése...
-                </span>
+              {isVerifyingOTP ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  {t('auth.verifyingButton')}
+                </>
               ) : (
-                'Új kód küldése'
+                t('auth.verifyButton')
               )}
-            </button>
-          </div>
+            </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => navigate('/')}
-            className="w-full"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Vissza a bejelentkezéshez
-          </Button>
-        </CardContent>
-      </Card>
+            <div className="text-center space-y-2">
+              <button
+                onClick={handleResendOTP}
+                disabled={isSendingOTP || !email}
+                className="text-sm text-primary hover:underline disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {isSendingOTP ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    {t('auth.resendingOtpButton')}
+                  </span>
+                ) : (
+                  t('auth.resendOtpButton')
+                )}
+              </button>
+            </div>
+
+            <Button
+              variant="outline"
+              onClick={() => navigate('/')}
+              className="w-full"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              {t('auth.backToLogin')}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </main>
   )
 }
-
-
-
