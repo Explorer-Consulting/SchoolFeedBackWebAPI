@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { useReviews } from "@/hooks/useReviews";
 import { parseExcel } from "@/utils/parseExcel";
 import { useAuthStore } from "@/hooks/useAuth";
@@ -13,6 +15,7 @@ import { isDateValid } from "@/utils/utils";
 import axios from "axios";
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [startDate, setStartDate] = useState<Date | undefined>();
   const user = useAuthStore((s) => s.user);
@@ -42,9 +45,7 @@ export default function AdminDashboard() {
     isErrorAdminSurveys,
     refetchAdminSurveys,
     enableSelfOptIn,
-    isEnablingSelfOptIn,
     generateShareLink,
-    isGeneratingShareLink,
   } = useReviews();
 
   useEffect(() => {
@@ -69,9 +70,7 @@ export default function AdminDashboard() {
     if (!file) return;
 
     if (!/\.(xlsx|xls|xlsm)$/i.test(file.name)) {
-      toast.warning(
-        "Kérlek, tölts fel egy érvényes Excel fájlt (.xlsx vagy .xls).",
-      );
+      toast.warning(t("admin.invalidExcelFile"));
       return;
     }
     setFile(file);
@@ -79,31 +78,29 @@ export default function AdminDashboard() {
 
   const sendQuestionnaires = async () => {
     if (!startDate || !endDate) {
-      toast.warning("Kérlek, állítsd be mind a kezdő-, mind a záró dátumot.");
+      toast.warning(t("admin.missingDates"));
       return;
     }
 
     if (startDate >= endDate) {
-      toast.warning(
-        "A kezdő dátumnak korábbinak kell lennie, mint a záró dátum.",
-      );
+      toast.warning(t("admin.startBeforeEnd"));
       return;
     }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (startDate < today) {
-      toast.warning("A kezdő dátum nem lehet korábbi, mint a mai nap.");
+      toast.warning(t("admin.startInPast"));
       return;
     }
 
     if (!title) {
-      toast.warning("Kérlek, add meg a címet.");
+      toast.warning(t("admin.missingTitle"));
       return;
     }
 
     if (!file) {
-      toast.warning("Kérlek, tölts fel egy Excel-fájlt.");
+      toast.warning(t("admin.missingFile"));
       return;
     }
 
@@ -125,7 +122,7 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error("Failed to parse Excel:", err);
       toast.error(
-        err instanceof Error ? err.message : "Az Excel-fájl feldolgozása sikertelen."
+        err instanceof Error ? err.message : t("admin.excelParseFailed")
       );
       return;
     }
@@ -135,7 +132,7 @@ export default function AdminDashboard() {
         setStartDate(undefined);
         setEndDate(undefined);
         setTitle("");
-        toast.success("A kérdőívek létrehozva!");
+        toast.success(t("admin.questionnairesCreated"));
         refetchAdminSurveys();
       },
       onError: (error) => {
@@ -145,7 +142,7 @@ export default function AdminDashboard() {
           if (status === 401) return;
 
           if (status === 403) {
-            toast.error("A jelenlegi fiókkal nincs jogosultságod kérdőívet létrehozni.");
+            toast.error(t("admin.forbiddenCreate"));
             return;
           }
 
@@ -156,75 +153,73 @@ export default function AdminDashboard() {
           }
 
           if (!error.response) {
-            toast.error("Nem sikerült elérni a szervert. Ellenőrizd a kapcsolatot, majd próbáld újra.");
+            toast.error(t("admin.networkError"));
             return;
           }
         }
 
-        toast.error("A kérdőív létrehozása közben szerverhiba történt. Próbáld újra később.");
+        toast.error(t("admin.createServerError"));
       },
     });
   };
 
   const deleteSelectedQuestionnaire = () => {
     if (!selectedQuestionnaireId) {
-      toast.warning("Először válassz ki egy kérdőívet!");
+      toast.warning(t("admin.selectQuestionnaireFirst"));
       return;
     }
     deleteQuestionnaire(selectedQuestionnaireId, {
       onSuccess: () => {
-        toast.success("A kérdőív törölve!");
+        toast.success(t("admin.questionnaireDeleted"));
         refetchAdminSurveys();
         setSelectedQuestionnaireId("");
       },
       onError: () => {
-        toast.error("A kérdőív törlése sikertelen.");
+        toast.error(t("admin.deleteFailed"));
       },
     });
   };
 
   const handleGenerateReports = () => {
     if (!selectedQuestionnaireId) {
-      toast.warning("Először válassz ki egy kérdőívet!");
+      toast.warning(t("admin.selectQuestionnaireFirst"));
       return;
     }
     const questionnaireTemplateId = `questiontemplates_${selectedQuestionnaireId}`;
     performGenerateReports(questionnaireTemplateId, {
       onSuccess: () => {
-        toast.success("Az összefoglalók sikeresen generálva lettek!");
+        toast.success(t("admin.reportsGenerated"));
         setSelectedQuestionnaireId("");
       },
       onError: () =>
-        toast.error("Az összefoglalókat nem sikerült kigenerálni!"),
+        toast.error(t("admin.generateReportsFailed")),
     });
   };
 
   const handleSendReports = () => {
     if (!selectedQuestionnaireId) {
-      toast.warning("Először válassz ki egy kérdőívet!");
+      toast.warning(t("admin.selectQuestionnaireFirst"));
       return;
     }
     const questionnaireTemplateId = `questiontemplates_${selectedQuestionnaireId}`;
     performSendReports(questionnaireTemplateId, {
       onSuccess: () => {
-        toast.success("Az összefoglalók küldése sikeres!");
+        toast.success(t("admin.reportsSent"));
         setSelectedQuestionnaireId("");
       },
-      onError: () => toast.error("Az összefoglaló küldése sikertelen."),
+      onError: () => toast.error(t("admin.sendReportsFailed")),
     });
   };
 
   const handleGenerateQRCode = () => {
     if (!selectedQuestionnaireId) {
-      toast.warning("Először válassz ki egy kérdőívet!");
+      toast.warning(t("admin.selectQuestionnaireFirst"));
       return;
     }
 
-    // Enable self optin link generation
     enableSelfOptIn(selectedQuestionnaireId, {
       onSuccess: () => {
-        const expirationMinutes = 525600 * 50; // 1 year * 50 = 50 year
-        // Generate share link
+        const expirationMinutes = 525600 * 50;
         generateShareLink(
           { templateId: selectedQuestionnaireId, minutes: expirationMinutes },
           {
@@ -232,7 +227,6 @@ export default function AdminDashboard() {
               setQrCodeUrl(data.url);
               setQrExpiresAt(data.expiresAt);
 
-              // find survey title for the modal
               const survey = (
                 adminSurveys as Array<{ id: string; title: string }> | undefined
               )?.find((s) => s.id === selectedQuestionnaireId);
@@ -240,7 +234,6 @@ export default function AdminDashboard() {
               const surveyTitle = survey?.title || selectedQuestionnaireId;
               setQrTitle(surveyTitle);
 
-              setQrTitle(survey?.title || selectedQuestionnaireId);
               selfSignInLinkStorage.save({
                 id: crypto.randomUUID(),
                 templateId: selectedQuestionnaireId,
@@ -251,35 +244,39 @@ export default function AdminDashboard() {
                 expirationMinutes: expirationMinutes,
               });
 
-              // open model
               setIsQRModalOpen(true);
-              toast.success("QR kód generálva!");
+              toast.success(t("admin.qrGenerated"));
             },
             onError: () => {
-              toast.error("QR kód generálása sikertelen!");
+              toast.error(t("admin.qrGenerateFailed"));
             },
           },
         );
       },
       onError: () => {
-        toast.error("Self opt-in engedélyezése sikertelen!");
+        toast.error(t("admin.selfOptInFailed"));
       },
     });
   };
 
   return (
     <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      <header className="mb-6 sm:mb-8 text-center sm:text-left">
-        <h1 className="text-2xl sm:text-3xl font-bold">
-          Adminisztrációs irányítófelület
-        </h1>
-        <p className="text-sm sm:text-base text-muted-foreground">
-          Kezeld a visszajelzési időablakokat, a hozzáférést és az exportálást.
-        </p>
+      <header className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-center sm:text-left">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold">
+            {t("admin.title")}
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
+            {t("admin.subtitle")}
+          </p>
+        </div>
+        <div className="flex justify-center sm:justify-end">
+          <LanguageSwitcher />
+        </div>
       </header>
 
       <CardContent>
-        <label className="block mb-1">Kezdő dátum:</label>
+        <label className="block mb-1">{t("admin.startDateLabel")}</label>
         <input
           type="date"
           className="border rounded p-2 w-full mb-4"
@@ -287,7 +284,7 @@ export default function AdminDashboard() {
           onChange={(e) => setStartDate(new Date(e.target.value))}
         />
 
-        <label className="block mb-1">Záró dátum:</label>
+        <label className="block mb-1">{t("admin.endDateLabel")}</label>
         <input
           type="date"
           className="border rounded p-2 w-full mb-4"
@@ -295,16 +292,16 @@ export default function AdminDashboard() {
           onChange={(e) => setEndDate(new Date(e.target.value))}
         />
 
-        <label className="block mb-1">Kérdőív címe:</label>
+        <label className="block mb-1">{t("admin.questionnaireTitleLabel")}</label>
         <input
           type="text"
           className="border rounded p-2 w-full mb-4"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter questionnaire title"
+          placeholder={t("admin.questionnaireTitlePlaceholder")}
         />
 
-        <label className="block mb-1">Excel feltöltése:</label>
+        <label className="block mb-1">{t("admin.excelUploadLabel")}</label>
         <input
           type="file"
           accept=".xlsx, .xls, .xlsm"
@@ -321,21 +318,21 @@ export default function AdminDashboard() {
             isCreatingQuestionnaire || !endDate || !startDate || !file || !title
           }
         >
-          Kérdőívek létrehozása
+          {t("admin.createQuestionnairesButton")}
         </Button>
       </div>
 
       <br />
 
       <CardContent>
-        {isLoadingAdminSurveys && <p>Kérdőívek betöltése…</p>}
-        {isErrorAdminSurveys && <p>Hiba a kérdőívek betöltése közben.</p>}
+        {isLoadingAdminSurveys && <p>{t("admin.loadingQuestionnaires")}</p>}
+        {isErrorAdminSurveys && <p>{t("admin.loadingQuestionnairesError")}</p>}
         <select
           className="border rounded p-2 w-full"
           value={selectedQuestionnaireId}
           onChange={(e) => setSelectedQuestionnaireId(e.target.value)}
         >
-          <option value="">-- Válassz egy kérdőívet --</option>
+          <option value="">{t("admin.selectQuestionnairePlaceholder")}</option>
           {displayedQuestionnaires?.map((q: any) => (
             <option key={q.id} value={q.id}>
               {q.title || q.id}
@@ -345,7 +342,7 @@ export default function AdminDashboard() {
       </CardContent>
 
       <div className="mt-4 sm:mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-          <Button
+        <Button
           className="w-full sm:w-auto"
           onClick={handleGenerateReports}
           disabled={
@@ -354,7 +351,7 @@ export default function AdminDashboard() {
             isLoadingAdminSurveys
           }
         >
-          Összefoglalók kigenerálása
+          {t("admin.generateReportsButton")}
         </Button>
 
         <Button
@@ -366,7 +363,7 @@ export default function AdminDashboard() {
             isLoadingAdminSurveys
           }
         >
-          Összefoglalók kiküldése
+          {t("admin.sendReportsButton")}
         </Button>
 
         <Button
@@ -374,7 +371,7 @@ export default function AdminDashboard() {
           onClick={deleteSelectedQuestionnaire}
           disabled={!selectedQuestionnaireId || isDeletingQuestionnaire || isLoadingAdminSurveys}
         >
-          Kijelölt kérdőív törlése
+          {t("admin.deleteQuestionnaireButton")}
         </Button>
         {requireValidation && (
           <Button
@@ -386,7 +383,7 @@ export default function AdminDashboard() {
               isLoadingAdminSurveys
             }
           >
-            QR kód generálása
+            {t("admin.generateQrButton")}
           </Button>
         )}
         <Button
@@ -401,7 +398,7 @@ export default function AdminDashboard() {
             }
           }}
         >
-          Javaslatok elbírálása
+          {t("admin.reviewSuggestionsButton")}
         </Button>
       </div>
       {requireValidation && (

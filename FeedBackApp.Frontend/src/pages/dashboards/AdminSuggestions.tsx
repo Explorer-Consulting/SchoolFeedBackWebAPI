@@ -17,12 +17,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { useAuthStore } from "@/hooks/useAuth";
 import type { QuestionID } from "@/models/StudentContext";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ArrowLeft, ChevronDown, LockKeyhole } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -58,7 +60,6 @@ type SuggestionBranch = {
   unresolved?: boolean;
 };
 
-// A backend csoportkulcsa kisbetűs, az ismételt szóközöket összevonja.
 function normalizeGroup(text: string) {
   return text.trim().replace(/\s+/g, " ").normalize("NFC").toLowerCase();
 }
@@ -67,6 +68,7 @@ function buildBranches(
   parentQuestion: TemplateQuestion,
   childQuestions: TemplateQuestion[],
   suggestions: SuggestionGroup[],
+  unknownParentLabel: string,
 ): SuggestionBranch[] {
   const parentProposals = suggestions.filter(
     (group) => group.questionId === parentQuestion.id,
@@ -89,8 +91,6 @@ function buildBranches(
 
     matchingChildren.forEach((child) => assigned.add(child));
 
-    // The pending parent can have differently cased answers. Show its
-    // matching child suggestions together until the parent is reviewed.
     const mergedChildren = new Map<string, SuggestionGroup>();
 
     for (const child of matchingChildren) {
@@ -145,7 +145,7 @@ function buildBranches(
     unresolvedGroups,
     ([parentId, children]) => ({
       key: `unresolved:${parentId}`,
-      label: parentId || "Ismeretlen szülő válasz",
+      label: parentId || unknownParentLabel,
       children,
       unresolved: true,
     }),
@@ -155,6 +155,7 @@ function buildBranches(
 }
 
 export default function AdminSuggestions() {
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
   const [searchParams] = useSearchParams();
@@ -202,6 +203,7 @@ export default function AdminSuggestions() {
           (candidate) => candidate.parentQuestionId === question.id,
         ),
         allSuggestions,
+        t("suggestions.unknownParent"),
       ),
     }))
     .filter((entry) => entry.branches.length > 0);
@@ -229,7 +231,6 @@ export default function AdminSuggestions() {
     const question = templates.find((q) => q.id === group.questionId);
     if (!question) return false;
 
-    // A szülő nélküli kérdés javaslata önállóan elbírálható.
     if (!question.parentQuestionId) return true;
 
     const parentQuestion = templates.find(
@@ -294,7 +295,7 @@ export default function AdminSuggestions() {
         completed += 1;
       }
 
-      toast.success(`${completed} javaslat elbírálva.`);
+      toast.success(t("suggestions.approvedSuccess", { count: completed }));
       setOfficialName("");
       setTargetItemId("");
     } catch (error) {
@@ -304,9 +305,8 @@ export default function AdminSuggestions() {
         : undefined;
       toast.error(
         completed > 0
-          ? `${completed} javaslat elbírálása sikerült, a többié nem. Frissült a lista, ellenőrizd a függő javaslatokat.`
-          : (apiMessage ??
-              "Nem sikerült elbírálni a javaslatokat. Ellenőrizd a frissített listát."),
+          ? t("suggestions.partialApproveError", { count: completed })
+          : (apiMessage ?? t("suggestions.approveFailed")),
       );
     } finally {
       setSelectedKeys([]);
@@ -328,53 +328,56 @@ export default function AdminSuggestions() {
 
   return (
     <main className="container mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <Link
-        to="/dashboard/admin"
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Vissza az irányítófelületre
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          to="/dashboard/admin"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t("suggestions.backToDashboard")}
+        </Link>
+        <LanguageSwitcher />
+      </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">Függő javaslatok</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{t("suggestions.pageTitle")}</h1>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <h2 className="text-xl font-semibold">Beküldött javaslatok</h2>
+            <h2 className="text-xl font-semibold">{t("suggestions.submittedTitle")}</h2>
           </CardHeader>
 
           <CardContent>
             {!surveyId ? (
               <p className="text-sm text-muted-foreground">
-                Válassz ki egy kérdőívet az adminisztrációs irányítópulton.
+                {t("suggestions.noSurveySelected")}
               </p>
             ) : suggestionsQuery.isError ? (
               <div role="alert" className="space-y-2">
-                <p>Nem sikerült betölteni a javaslatokat.</p>
+                <p>{t("suggestions.loadError")}</p>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => suggestionsQuery.refetch()}
                 >
-                  Újrapróbálás
+                  {t("suggestions.retry")}
                 </Button>
               </div>
             ) : !suggestionsQuery.data ? (
               <p className="text-sm text-muted-foreground">
-                Javaslatok betöltése...
+                {t("suggestions.loading")}
               </p>
             ) : suggestionsQuery.data.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Ehhez a kérdőívhez nincs függő javaslat.
+                {t("suggestions.empty")}
               </p>
             ) : templateQuery.isError ? (
               <p role="alert" className="text-sm text-destructive">
-                Nem sikerült betölteni a kérdések kapcsolatait.
+                {t("suggestions.loadRelationsError")}
               </p>
             ) : !templateQuery.data ? (
               <p className="text-sm text-muted-foreground">
-                Kérdések betöltése...
+                {t("suggestions.loadingQuestions")}
               </p>
             ) : (
               <div className="space-y-3">
@@ -404,7 +407,7 @@ export default function AdminSuggestions() {
                             {question.question}
                           </span>
                           <span className="shrink-0 text-xs font-normal text-muted-foreground">
-                            {proposalCount} javaslat
+                            {t("suggestions.proposalCount", { count: proposalCount })}
                           </span>
                         </button>
                       </CollapsibleTrigger>
@@ -428,7 +431,7 @@ export default function AdminSuggestions() {
                                 {parent ? (
                                   <Checkbox
                                     className="mt-1"
-                                    aria-label={`Javaslat kijelölése: ${branch.label}`}
+                                    aria-label={t("suggestions.selectSuggestionAria", { label: branch.label })}
                                     checked={selectedKeys.includes(parentKey)}
                                     disabled={
                                       isReviewing || !canSelectTogether(parent)
@@ -451,23 +454,23 @@ export default function AdminSuggestions() {
                                     </span>
                                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                                       {parent
-                                        ? "Függő javaslat"
+                                        ? t("suggestions.pendingBadge")
                                         : branch.unresolved
-                                          ? "Nem feloldott kapcsolat"
-                                          : "Meglévő válasz"}
+                                          ? t("suggestions.unresolvedBadge")
+                                          : t("suggestions.existingBadge")}
                                     </span>
                                   </div>
 
                                   {parent && (
                                     <p className="mt-1 text-xs text-muted-foreground">
-                                      Beküldve: {parent.aliases.join(" · ")}
+                                      {t("suggestions.submittedBy", { aliases: parent.aliases.join(" · ") })}
                                     </p>
                                   )}
                                 </div>
 
                                 {parent && (
                                   <span className="shrink-0 text-xs text-muted-foreground">
-                                    {parent.count} beküldés
+                                    {t("suggestions.submissionCount", { count: parent.count })}
                                   </span>
                                 )}
 
@@ -476,7 +479,7 @@ export default function AdminSuggestions() {
                                     <button
                                       type="button"
                                       className="rounded p-1 hover:bg-muted [&[data-state=open]>svg]:rotate-180"
-                                      aria-label={`Kapcsolódó javaslatok: ${branch.label}`}
+                                      aria-label={t("suggestions.relatedSuggestionsAria", { label: branch.label })}
                                     >
                                       <ChevronDown
                                         className="h-5 w-5 transition-transform"
@@ -493,8 +496,8 @@ export default function AdminSuggestions() {
                                     {childBlocked && (
                                       <p className="text-xs text-muted-foreground">
                                         {parent
-                                          ? "A kapcsolódó javaslatok a fenti válasz elbírálása után jelölhetők ki."
-                                          : "A szülő válasz nem található a hivatalos listában."}
+                                          ? t("suggestions.blockedAfterParent")
+                                          : t("suggestions.parentNotInOfficialList")}
                                       </p>
                                     )}
 
@@ -534,12 +537,12 @@ export default function AdminSuggestions() {
                                                   {childBlocked ? (
                                                     <LockKeyhole
                                                       className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-                                                      aria-label="Még nem jelölhető ki"
+                                                      aria-label={t("suggestions.notSelectableYetAria")}
                                                     />
                                                   ) : (
                                                     <Checkbox
                                                       className="mt-0.5"
-                                                      aria-label={`Javaslat kijelölése: ${child.displayText}`}
+                                                      aria-label={t("suggestions.selectSuggestionAria", { label: child.displayText })}
                                                       checked={selectedKeys.includes(
                                                         key,
                                                       )}
@@ -560,15 +563,14 @@ export default function AdminSuggestions() {
                                                       {child.displayText}
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
-                                                      Beküldve:{" "}
-                                                      {child.aliases.join(
-                                                        " · ",
-                                                      )}
+                                                      {t("suggestions.submittedBy", {
+                                                        aliases: child.aliases.join(" · "),
+                                                      })}
                                                     </p>
                                                   </div>
 
                                                   <span className="shrink-0 text-xs text-muted-foreground">
-                                                    {child.count} beküldés
+                                                    {t("suggestions.submissionCount", { count: child.count })}
                                                   </span>
                                                 </div>
                                               );
@@ -595,14 +597,17 @@ export default function AdminSuggestions() {
         <Card>
           <CardHeader>
             <h2 className="text-xl font-semibold">
-              Kijelölt javaslatok elbírálása
+              {t("suggestions.reviewTitle")}
             </h2>
           </CardHeader>
           <CardContent>
             <p aria-live="polite" className="text-sm text-muted-foreground">
               {selectedGroups.length === 0
-                ? "Jelölj ki egy vagy több javaslatot a bal oldali listában."
-                : `${selectedGroups.length} javaslat · ${selectedSubmissionCount} beküldés`}
+                ? t("suggestions.selectHint")
+                : t("suggestions.selectionSummary", {
+                    count: selectedGroups.length,
+                    submissions: selectedSubmissionCount,
+                  })}
             </p>
             {selectedGroups.length > 0 && (
               <RadioGroup
@@ -618,7 +623,7 @@ export default function AdminSuggestions() {
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="existing" id="review-existing" />
                     <Label htmlFor="review-existing">
-                      Meglévő listaelemhez rendelés
+                      {t("suggestions.mapToExisting")}
                     </Label>
                   </div>
 
@@ -626,22 +631,22 @@ export default function AdminSuggestions() {
                     <div className="pl-6">
                       {templateQuery.isError ? (
                         <p role="alert" className="text-sm text-destructive">
-                          Nem sikerült betölteni a listaelemeket.
+                          {t("suggestions.loadItemsError")}
                         </p>
                       ) : templateQuery.isLoading ? (
                         <p className="text-sm text-muted-foreground">
-                          Listaelemek betöltése...
+                          {t("suggestions.loadingItems")}
                         </p>
                       ) : availableItems.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                          Ehhez a kérdéshez nincs választható listaelem.
+                          {t("suggestions.noSelectableItems")}
                         </p>
                       ) : (
                         <DropDownQuestion
                           readOnly={isReviewing}
                           q={{
                             id: firstSelectedGroup.questionId as QuestionID,
-                            text: "Meglévő listaelem",
+                            text: t("suggestions.existingItemLabel"),
                             type: "DropDown",
                             category: "",
                             allowOther: false,
@@ -661,9 +666,9 @@ export default function AdminSuggestions() {
                           }
                           onChange={(value) => setTargetItemId(String(value))}
                           showQuestionLabel={false}
-                          placeholder="Válassz a listából"
-                          searchPlaceholder="Keresés a listaelemek között..."
-                          emptyPlaceholder="Nincs választható listaelem"
+                          placeholder={t("suggestions.selectFromListPlaceholder")}
+                          searchPlaceholder={t("suggestions.searchItemsPlaceholder")}
+                          emptyPlaceholder={t("suggestions.noItemsPlaceholder")}
                         />
                       )}
                     </div>
@@ -673,12 +678,12 @@ export default function AdminSuggestions() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="new" id="review-new" />
-                    <Label htmlFor="review-new">Új listaelem létrehozása</Label>
+                    <Label htmlFor="review-new">{t("suggestions.createNewItem")}</Label>
                   </div>
 
                   {reviewMode === "new" && (
                     <div className="space-y-2 pl-6">
-                      <Label htmlFor="official-name">Hivatalos név</Label>
+                      <Label htmlFor="official-name">{t("suggestions.officialNameLabel")}</Label>
                       <Input
                         id="official-name"
                         disabled={isReviewing}
@@ -686,13 +691,12 @@ export default function AdminSuggestions() {
                         onChange={(event) =>
                           setOfficialName(event.target.value)
                         }
-                        placeholder="Add meg a listaelem hivatalos nevét"
+                        placeholder={t("suggestions.officialNamePlaceholder")}
                       />
                       {matchingExistingItem && (
                         <div className="space-y-2 text-sm">
                           <p role="status" className="text-muted-foreground">
-                            A „{matchingExistingItem.label}” már létezik. Rendeld
-                            hozzá a javaslatot ehhez a listaelemhez.
+                            {t("suggestions.alreadyExistsNotice", { label: matchingExistingItem.label })}
                           </p>
                           <Button
                             type="button"
@@ -702,7 +706,7 @@ export default function AdminSuggestions() {
                               setReviewMode("existing");
                             }}
                           >
-                            Hozzárendelés a meglévő elemhez
+                            {t("suggestions.assignToExistingButton")}
                           </Button>
                         </div>
                       )}
@@ -723,7 +727,7 @@ export default function AdminSuggestions() {
                 }
                 onClick={handleApprove}
               >
-                {isReviewing ? "Elbírálás folyamatban..." : "Jóváhagyás"}
+                {isReviewing ? t("suggestions.approvingButton") : t("suggestions.approveButton")}
               </Button>
             )}
           </CardContent>

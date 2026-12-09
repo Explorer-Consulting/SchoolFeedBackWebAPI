@@ -9,6 +9,7 @@ import { Evaluation, EvaluationResponses, Question, QuestionID } from "@/models/
 import { clearFilteredChildren, deleteHiddenAnswers, ensureInitialAnswers, getVisibleQuestions, isMulti, isNewCategory } from "@/utils/feedBackFormHelper";
 import { toBackendPayload } from "@/utils/toBackendPayload";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 type FeedbackFormDynamicProps = {
@@ -23,6 +24,7 @@ export function FeedbackFormDynamic({
     teachersBySubject,
     evaluations,
     onAfterChange }: FeedbackFormDynamicProps) {
+    const { t } = useTranslation();
 
     const {
         performQuestionnaireUpdate,
@@ -66,14 +68,14 @@ export function FeedbackFormDynamic({
 
     const id = currentEvaluation?.id;
 
-    function validateAll(questions: Question[], answers: EvaluationResponses): { msg: string | null; invalid: Set<QuestionID> } {
+    function validateAll(questions: Question[], currentAnswers: EvaluationResponses): { msg: string | null; invalid: Set<QuestionID> } {
         const invalid = new Set<QuestionID>();
         let msg: string | null = null;
 
         for (let i = 0; i < questions.length; i++) {
             const q = questions[i];
             const ind = i + 1;
-            const val = answers[q.id];
+            const val = currentAnswers[q.id];
 
             let isInvalid = false;
 
@@ -85,8 +87,7 @@ export function FeedbackFormDynamic({
             } else if (q.type === "Number") {
                 const text = String(val ?? "").trim();
                 isInvalid = text === "" || !Number.isFinite(Number(text));
-            } 
-            else {
+            } else {
                 const text = String(val ?? "").trim();
                 isInvalid = text === "";
             }
@@ -95,8 +96,8 @@ export function FeedbackFormDynamic({
                 invalid.add(q.id);
                 if (!msg) {
                     msg = q.type === "OpenEnded"
-                        ? `A ${ind}. kérdésnél a válasz legyen legalább 20 karakter.`
-                        : `Kérjük, válaszolj a(z) ${ind}. kérdésre.`;
+                        ? t("feedback.minCharsError", { index: ind })
+                        : t("feedback.requiredQuestionError", { index: ind });
                 }
             }
         }
@@ -140,7 +141,7 @@ export function FeedbackFormDynamic({
         if (!id) return;
 
         if (!subject || !teacher) {
-            toast.warning("Kérjük, válaszd ki a tantárgyat és a tanárt.");
+            toast.warning(t("feedback.selectSubjectAndTeacherWarning"));
             return;
         }
 
@@ -150,17 +151,17 @@ export function FeedbackFormDynamic({
             { id, payload },
             {
                 onSuccess: () => {
-                    toast.success("Piszkozat sikeresen mentve!");
+                    toast.success(t("feedback.draftSaved"));
                     document.getElementById("topList")?.scrollIntoView({
                         behavior: "smooth",
                         block: "start"
                     });
                     onAfterChange();
                 },
-                onError: () => { toast.error("Hiba történt a piszkozat mentése közben!"); }
+                onError: () => { toast.error(t("feedback.draftSaveError")); }
             }
         )
-    }, [answers, currentEvaluation, id, onAfterChange, performQuestionnaireUpdate, subject, teacher, visibleQuestions]);
+    }, [answers, currentEvaluation, id, onAfterChange, performQuestionnaireUpdate, subject, t, teacher, visibleQuestions]);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -176,7 +177,7 @@ export function FeedbackFormDynamic({
     const onSubmit = () => {
         if (!id) return;
 
-        const confirmed = window.confirm("Biztosan be szeretnéd küldeni a kérdőívet?");
+        const confirmed = window.confirm(t("feedback.confirmSubmit"));
         if (!confirmed) return;
 
         const { msg, invalid } = validateAll(visibleQuestions, answers);
@@ -192,7 +193,7 @@ export function FeedbackFormDynamic({
             { id, payload },
             {
                 onSuccess: () => {
-                    toast.success("Kérdőív beküldve!");
+                    toast.success(t("feedback.submittedSuccess"));
                     document.getElementById("topList")?.scrollIntoView({
                         behavior: "smooth",
                         block: "start"
@@ -201,25 +202,24 @@ export function FeedbackFormDynamic({
                     setSubject(null);
                     onAfterChange();
                 },
-                onError: () => { toast.error("Hiba történt a beküldés közben!"); }
+                onError: () => { toast.error(t("feedback.submitError")); }
             }
         )
     };
 
     return (
         <>
-            {/* Subject & Teacher Selection */}
             <Card className="mb-6">
                 <CardHeader>
-                    <CardTitle>Oktatási visszajelzés</CardTitle>
+                    <CardTitle>{t("feedback.title")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <section className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
-                            <Label htmlFor="subject">Tantárgy</Label>
+                            <Label htmlFor="subject">{t("feedback.subjectLabel")}</Label>
                             <Select value={subject ?? ""} onValueChange={onSubjectChange}>
                                 <SelectTrigger id="subject">
-                                    <SelectValue placeholder="Válassz tantárgyat" />
+                                    <SelectValue placeholder={t("feedback.subjectPlaceholder")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {subjects.map((s) => (
@@ -230,14 +230,14 @@ export function FeedbackFormDynamic({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="teacher">Tanár</Label>
+                            <Label htmlFor="teacher">{t("feedback.teacherLabel")}</Label>
                             <Select value={teacher ?? ""} onValueChange={setTeacher} disabled={!subject}>
                                 <SelectTrigger id="teacher">
-                                    <SelectValue placeholder="Válassz tanárt" />
+                                    <SelectValue placeholder={t("feedback.teacherPlaceholder")} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {teachersForSubject.map((t) => (
-                                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                                    {teachersForSubject.map((teacherName) => (
+                                        <SelectItem key={teacherName} value={teacherName}>{teacherName}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
@@ -246,7 +246,6 @@ export function FeedbackFormDynamic({
                 </CardContent>
             </Card>
 
-            {/* Questions */}
             {subject && teacher && (
                 <Card className="mb-6">
                     <CardContent className="space-y-6">
@@ -286,7 +285,7 @@ export function FeedbackFormDynamic({
                                                             currentEvaluation?.questions ?? [],
                                                             q.id as QuestionID,
                                                             { ...prev, [q.id as QuestionID]: val }
-                                                            )));
+                                                        )));
                                                         setInvalidIds((prev) => {
                                                             if (!prev.size || !prev.has(q.id)) return prev;
                                                             const next = new Set(prev);
@@ -303,11 +302,10 @@ export function FeedbackFormDynamic({
                             </section>
                         ) : (
                             <div className="text-muted-foreground">
-                                Válassz tantárgyat és tanárt a kérdőív megjelenítéséhez.
+                                {t("feedback.selectSubjectAndTeacherHint")}
                             </div>
                         )}
 
-                        {/* Buttons */}
                         <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
                             <Button
                                 className="w-full sm:w-auto"
@@ -315,7 +313,7 @@ export function FeedbackFormDynamic({
                                 onClick={onSaveDraft}
                                 disabled={isPerformQuestionnaireUpdating}
                             >
-                                Piszkozat mentése
+                                {t("feedback.saveDraftButton")}
                             </Button>
                             <Button
                                 className="w-full sm:w-auto"
@@ -323,7 +321,7 @@ export function FeedbackFormDynamic({
                                 onClick={onSubmit}
                                 disabled={isPerformQuestionnaireSubmit}
                             >
-                                Beküldés
+                                {t("feedback.submitButton")}
                             </Button>
                         </div>
                     </CardContent>
