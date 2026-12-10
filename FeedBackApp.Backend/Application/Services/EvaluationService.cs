@@ -169,9 +169,23 @@ namespace Application.Services
             if (questionTemplate == null)
                 return responseProvider(false, id, $"QuestionnaireTemplates {id} not found.");
 
-            var endDate = await _repository.GetEndDateBySurveyId(oldQuestionnaire.SurveyId);
-            if (endDate < DateTime.UtcNow)
-                return responseProvider(false, id, endDate.ToString());
+            var survey = await _repository.GetSurveyByIdAsync(
+                oldQuestionnaire.SurveyId);
+
+            if (survey == null)
+            {
+                return responseProvider(false, id, "Survey not found.");
+            }
+
+            var now = DateTime.UtcNow;
+
+            if (now < survey.StartDate || now > survey.EndDate)
+            {
+                return responseProvider(
+                    false,
+                    id,
+                    "Questionnaire is not currently open.");
+            }
 
             var validator = validatorFactory(questionTemplate.QuestionTemplates);
             var validationResult = await validator.ValidateAsync(dto);

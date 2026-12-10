@@ -57,16 +57,16 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
                                  .FirstOrDefaultAsync(qt => qt.Id == id);
         }
 
-        public async Task<DateTime?> GetEndDateBySurveyId(string surveyId)
+        public async Task<SurveyMetadata?> GetSurveyByIdAsync(string surveyId)
         {
             if (!Guid.TryParse(surveyId, out var guid))
+            {
                 return null;
+            }
 
-            var survey = await _context.Surveys
-                                       .AsNoTracking()
-                                       .FirstOrDefaultAsync(s => s.Id == guid);
-
-            return survey?.EndDate;
+            return await _context.Surveys
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == guid);
         }
 
     }

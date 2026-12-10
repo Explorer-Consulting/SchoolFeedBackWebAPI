@@ -3,6 +3,7 @@ using Application.DTOs.Questionnaire.Post;
 using Application.DTOs.Survey;
 using Application.Extensions.QuestionnaireExtensions;
 using Application.Services.Interfaces;
+using Application.Utils;
 using FeedBackApp.Backend.Infrastructure.Configuration;
 using FeedBackApp.Core.Repositories;
 using FluentValidation;
@@ -82,6 +83,9 @@ namespace Application.Services
         /// <returns>A <see cref="CreationResponseDTO"/> with status and message.</returns>
         public async Task<CreationResponseDTO> CompileAndSaveAsync(CreateSurveyMetadataDTO dto, string? createdByEmail)
         {
+            dto.StartDate = SurveyTime.NormalizeStart(dto.StartDate);
+            dto.EndDate = SurveyTime.NormalizeEnd(dto.EndDate);
+
             if (_authorizationOptions.Value.UseUniversalStudentGroup && !_authorizationOptions.Value.RequireStudentWhiteList)
             {
                 dto.StudentSets = new List<StudentSetDTO>
@@ -232,6 +236,14 @@ namespace Application.Services
         {
             var surveyMetadata = await _questionnaireRepository.GetSurveyMetadataAsync(surveyId);
             if (surveyMetadata == null)
+            {
+                return new QuestionnairesDTO();
+            }
+
+            var now = DateTime.UtcNow;
+
+            if (now < surveyMetadata.StartDate ||
+                now > surveyMetadata.EndDate)
             {
                 return new QuestionnairesDTO();
             }

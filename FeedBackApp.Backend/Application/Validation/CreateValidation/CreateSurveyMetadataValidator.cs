@@ -1,24 +1,37 @@
 ﻿using Application.DTOs.Survey;
 using FluentValidation;
+using Application.Utils;
 using FeedBackApp.Core.Model.Enum;
 
 namespace Application.Validation.CreateValidation
 {
     public class CreateSurveyMetadataValidator : AbstractValidator<CreateSurveyMetadataDTO>
     {
-        private static readonly TimeZoneInfo SurveyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Bucharest");
-
         public CreateSurveyMetadataValidator()
         {
             RuleFor(dto => dto.StartDate)
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("Start date can not be empty")
-            .Must(start =>
-                TimeZoneInfo.ConvertTime(start, SurveyTimeZone).Date >=
-                TimeZoneInfo.ConvertTime(DateTime.UtcNow, SurveyTimeZone).Date)
-            .WithMessage("Start date can not be in the past. Found: {PropertyValue}");
-            RuleFor(dto => dto.EndDate).NotEmpty().WithMessage("End date can not be empty")
-                .GreaterThanOrEqualTo(DateTime.UtcNow).WithMessage("End date must be a future date. Found: {PropertyValue}");
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty()
+                    .WithMessage("Start date can not be empty")
+                .Must(start => start.Kind == DateTimeKind.Utc)
+                    .WithMessage("Start date must be in UTC.")
+                .Must(start =>
+                    SurveyTime.GetBucharestDate(start) >=
+                    SurveyTime.GetBucharestDate(DateTime.UtcNow))
+                    .WithMessage(
+                        "Start date can not be in the past. Found: {PropertyValue}");
+
+            RuleFor(dto => dto.EndDate)
+                .Cascade(CascadeMode.Stop)
+                .NotEmpty()
+                    .WithMessage("End date can not be empty")
+                .Must(end => end.Kind == DateTimeKind.Utc)
+                    .WithMessage("End date must be in UTC.")
+                .Must(end => end > DateTime.UtcNow)
+                    .WithMessage(
+                        "End date must be a future date. Found: {PropertyValue}")
+                .GreaterThan(dto => dto.StartDate)
+                    .WithMessage("End date must be after start date.");
             RuleFor(dto => dto.StudentSets).NotEmpty().WithMessage("Student sets can not be empty");
             RuleForEach(dto => dto.StudentSets)
                 .SetValidator(new StudentSetValidator());
