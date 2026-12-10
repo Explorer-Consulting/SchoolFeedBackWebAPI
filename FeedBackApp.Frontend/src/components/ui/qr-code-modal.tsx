@@ -1,7 +1,13 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { QRCodeSVG } from "qrcode.react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Copy, Download, Printer } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 type QrCodeModalProps = {
@@ -10,23 +16,24 @@ type QrCodeModalProps = {
   url: string;
   title: string;
   expiresAt?: string;
-  showActions?: boolean;  
-  qrSize?: number;        
-}
+  showActions?: boolean;
+  qrSize?: number;
+};
 
-export default function QrCodeModal({ 
-  isOpen, 
-  onClose, 
-  url, 
-  title, 
+export default function QrCodeModal({
+  isOpen,
+  onClose,
+  url,
+  title,
   expiresAt,
-  showActions = true,  
-  qrSize = 256         
+  showActions = true,
+  qrSize = 256,
 }: QrCodeModalProps) {
-  
+  const { t, i18n } = useTranslation();
+
   const handleCopyLink = () => {
     navigator.clipboard.writeText(url);
-    toast.success("Link vágólapra másolva!");
+    toast.success(t("qrCode.linkCopied"));
   };
 
   const handleDownloadQR = () => {
@@ -48,8 +55,8 @@ export default function QrCodeModal({
       downloadLink.download = `qr-code-${title}.png`;
       downloadLink.href = pngFile;
       downloadLink.click();
-      
-      toast.success("QR kód letöltve!");
+
+      toast.success(t("qrCode.downloaded"));
     };
 
     img.src = "data:image/svg+xml;base64," + btoa(svgData);
@@ -57,12 +64,12 @@ export default function QrCodeModal({
 
   const handlePrint = () => {
     window.print();
-    toast.success("Nyomtatási ablak megnyitva!");
+    toast.success(t("qrCode.printOpened"));
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" closeLabel={t("qrCode.close")}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -84,15 +91,23 @@ export default function QrCodeModal({
             <>
               {/* Link display */}
               <div className="w-full">
-                <p className="text-sm text-muted-foreground mb-2">Megosztható link:</p>
+                <p className="text-sm text-muted-foreground mb-2">
+                  {t("qrCode.shareableLink")}
+                </p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={url}
                     readOnly
                     className="flex-1 p-2 border rounded text-sm"
+                    aria-label={t("qrCode.shareableLink")}
                   />
-                  <Button size="sm" variant="outline" onClick={handleCopyLink}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopyLink}
+                    aria-label={t("qrCode.copyLink")}
+                  >
                     <Copy className="h-4 w-4" />
                   </Button>
                 </div>
@@ -101,19 +116,31 @@ export default function QrCodeModal({
               {/* Expiration info */}
               {expiresAt && (
                 <p className="text-xs text-muted-foreground">
-                  Lejárat: {new Date(expiresAt).toLocaleString("hu-HU")}
+                  {t("qrCode.expiresAt", {
+                    date: new Date(expiresAt).toLocaleString(
+                      i18n.resolvedLanguage ?? i18n.language,
+                    ),
+                  })}
                 </p>
               )}
 
               {/* Action buttons */}
               <div className="flex gap-2 w-full">
-                <Button onClick={handleDownloadQR} variant="outline" className="flex-1">
+                <Button
+                  onClick={handleDownloadQR}
+                  variant="outline"
+                  className="flex-1"
+                >
                   <Download className="h-4 w-4 mr-2" />
-                  Letöltés
+                  {t("qrCode.download")}
                 </Button>
-                <Button onClick={handlePrint} variant="outline" className="flex-1">
+                <Button
+                  onClick={handlePrint}
+                  variant="outline"
+                  className="flex-1"
+                >
                   <Printer className="h-4 w-4 mr-2" />
-                  Nyomtatás
+                  {t("qrCode.print")}
                 </Button>
               </div>
             </>

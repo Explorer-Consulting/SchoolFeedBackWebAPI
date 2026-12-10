@@ -154,6 +154,37 @@
     "partialApproveError": "{{count}} sugestii au fost evaluate, restul nu. Lista a fost actualizată, verificați sugestiile în așteptare.",
     "approveFailed": "Evaluarea sugestiilor a eșuat. Verificați lista actualizată."
   },
+  "questions": {
+    "dropdown": {
+      "selectOption": "Selectează o opțiune...",
+      "searchOptions": "Caută printre opțiuni...",
+      "noOptions": "Nu există opțiuni disponibile",
+      "noMatches": "Nicio opțiune găsită.",
+      "selectParentFirst": "Selectează mai întâi o opțiune din lista de mai sus",
+      "missingOptionPlaceholder": "Introdu opțiunea care lipsește...",
+      "otherValue": "Alt răspuns: {{value}}",
+      "editSuggestion": "Editează propunerea",
+      "cantFindOption": "Nu găsești opțiunea dorită?",
+      "suggestOption": "Propune o opțiune",
+      "useAnswer": "Folosește acest răspuns"
+    },
+    "openEndedPlaceholder": "Răspuns scurt...",
+    "numberPlaceholder": "Introdu un număr...",
+    "otherPlaceholder": "Alt răspuns, și anume:",
+    "selectionLimit": "Limită de selecție: {{max}}. Selectate: {{selected}}.",
+    "characterCount": "{{current}}/{{max}} de caractere (minimum: {{min}})"
+  },
+  "qrCode": {
+    "linkCopied": "Link copiat în clipboard!",
+    "downloaded": "Cod QR descărcat!",
+    "printOpened": "Fereastra de imprimare a fost deschisă!",
+    "shareableLink": "Link de distribuire:",
+    "copyLink": "Copiază linkul",
+    "expiresAt": "Expiră la: {{date}}",
+    "download": "Descarcă",
+    "print": "Imprimă",
+    "close": "Închide"
+  },
   "common": {
     "returnHome": "Înapoi la pagina principală",
     "noAccessTitle": "Ne pare rău, nu aveți acces!",

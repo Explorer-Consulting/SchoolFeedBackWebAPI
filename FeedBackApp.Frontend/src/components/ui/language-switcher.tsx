@@ -1,5 +1,5 @@
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "react-i18next";
 
 const LANGUAGES: { code: "hu" | "en" | "ro" | "de"; label: string }[] = [
   { code: "hu", label: "HU" },
@@ -13,6 +13,7 @@ export function LanguageSwitcher() {
 
   return (
     <div
+      data-language-switcher="true"
       role="group"
       aria-label={t("common.language")}
       className="inline-flex items-center gap-1 rounded-md border bg-background p-1"

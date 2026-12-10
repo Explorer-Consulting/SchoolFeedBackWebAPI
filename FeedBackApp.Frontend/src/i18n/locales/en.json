@@ -154,6 +154,37 @@
     "partialApproveError": "{{count}} suggestions were reviewed, the rest were not. The list has been updated; check the pending suggestions.",
     "approveFailed": "Failed to review suggestions. Check the updated list."
   },
+  "questions": {
+    "dropdown": {
+      "selectOption": "Select an option...",
+      "searchOptions": "Search options...",
+      "noOptions": "No options available",
+      "noMatches": "No matching options.",
+      "selectParentFirst": "Select an option above first",
+      "missingOptionPlaceholder": "Enter the missing option...",
+      "otherValue": "Other: {{value}}",
+      "editSuggestion": "Edit your suggestion",
+      "cantFindOption": "Can't find your option?",
+      "suggestOption": "Suggest an option",
+      "useAnswer": "Use this answer"
+    },
+    "openEndedPlaceholder": "Short answer...",
+    "numberPlaceholder": "Enter a number...",
+    "otherPlaceholder": "Other, please specify:",
+    "selectionLimit": "Selection limit: {{max}}. Selected: {{selected}}.",
+    "characterCount": "{{current}}/{{max}} characters (minimum: {{min}})"
+  },
+  "qrCode": {
+    "linkCopied": "Link copied to clipboard!",
+    "downloaded": "QR code downloaded!",
+    "printOpened": "Print dialog opened!",
+    "shareableLink": "Shareable link:",
+    "copyLink": "Copy link",
+    "expiresAt": "Expires: {{date}}",
+    "download": "Download",
+    "print": "Print",
+    "close": "Close"
+  },
   "common": {
     "returnHome": "Return to Home",
     "noAccessTitle": "Oops, you don't have access!",

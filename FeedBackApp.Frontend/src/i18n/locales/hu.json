@@ -154,6 +154,37 @@
     "partialApproveError": "{{count}} javaslat el lett bírálva, a többi nem. A lista frissült, ellenőrizd a függőben lévő javaslatokat.",
     "approveFailed": "A javaslatok elbírálása sikertelen volt. Ellenőrizd a frissített listát."
   },
+  "questions": {
+    "dropdown": {
+      "selectOption": "Válassz egy lehetőséget...",
+      "searchOptions": "Keresés a lehetőségek között...",
+      "noOptions": "Nincsenek választható lehetőségek",
+      "noMatches": "Nincs találat.",
+      "selectParentFirst": "Előbb válassz a fenti listából",
+      "missingOptionPlaceholder": "Írd be a hiányzó lehetőséget...",
+      "otherValue": "Egyéb: {{value}}",
+      "editSuggestion": "Javaslat szerkesztése",
+      "cantFindOption": "Nem találod a megfelelő lehetőséget?",
+      "suggestOption": "Javasolj egy lehetőséget",
+      "useAnswer": "Ezt a választ használom"
+    },
+    "openEndedPlaceholder": "Rövid válasz...",
+    "numberPlaceholder": "Írj be egy számot...",
+    "otherPlaceholder": "Egyéb, éspedig:",
+    "selectionLimit": "Legfeljebb {{max}} válasz jelölhető. Kiválasztva: {{selected}}.",
+    "characterCount": "{{current}}/{{max}} karakter (minimum: {{min}})"
+  },
+  "qrCode": {
+    "linkCopied": "Link vágólapra másolva!",
+    "downloaded": "QR-kód letöltve!",
+    "printOpened": "Nyomtatási ablak megnyitva!",
+    "shareableLink": "Megosztható link:",
+    "copyLink": "Link másolása",
+    "expiresAt": "Lejárat: {{date}}",
+    "download": "Letöltés",
+    "print": "Nyomtatás",
+    "close": "Bezárás"
+  },
   "common": {
     "returnHome": "Vissza a kezdőlapra",
     "noAccessTitle": "Elnézést, nincs hozzáférésed!",
