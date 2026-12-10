@@ -1,6 +1,16 @@
 import type { DropDownItem } from "@/models/StudentContext";
 import * as XLSX from "xlsx";
 
+export class ExcelValidationError extends Error {
+  constructor(
+    public readonly translationKey: string,
+    public readonly values: Record<string, string> = {},
+  ) {
+    super(translationKey);
+    this.name = "ExcelValidationError";
+  }
+}
+
 function parseDropDownItems(
   cell: unknown,
   question: string,
@@ -9,8 +19,9 @@ function parseDropDownItems(
   const text = String(cell ?? "").trim();
 
   if (!text) {
-    throw new Error(
-      `A dropdown kérdéshez nincsenek lehetőségek: "${question}".`,
+    throw new ExcelValidationError(
+      "excelErrors.noDropdownOptions",
+      { question },
     );
   }
 
@@ -21,9 +32,9 @@ function parseDropDownItems(
     if (requireParent) {
       const colonIndex = entry.indexOf(":");
       if (colonIndex === -1) {
-        throw new Error(
-          `Hibás szűrt dropdown elem: "${entry}" a(z) "${question}" kérdésnél. ` +
-            `Elvárt formátum: szülőAzonosító:azonosító=felirat.`,
+        throw new ExcelValidationError(
+          "excelErrors.invalidFilteredItem",
+          { entry, question },
         );
       }
       parentId = entry.slice(0, colonIndex).trim();
@@ -33,9 +44,9 @@ function parseDropDownItems(
     const separatorIndex = rest.indexOf("=");
 
     if (separatorIndex === -1) {
-      throw new Error(
-        `Hibás dropdown elem: "${entry}" a(z) "${question}" kérdésnél. ` +
-          `Elvárt formátum: azonosító=felirat.`,
+      throw new ExcelValidationError(
+        "excelErrors.invalidDropdownItem",
+        { entry, question },
       );
     }
 
@@ -43,8 +54,9 @@ function parseDropDownItems(
     const label = rest.slice(separatorIndex + 1).trim();
 
     if (!id || !label) {
-      throw new Error(
-        `A dropdown elem azonosítója és felirata is kötelező: "${question}".`,
+      throw new ExcelValidationError(
+        "excelErrors.missingItemFields",
+        { question },
       );
     }
 
@@ -54,8 +66,9 @@ function parseDropDownItems(
   const uniqueIds = new Set(items.map((item) => item.id));
 
   if (uniqueIds.size !== items.length) {
-    throw new Error(
-      `Ismétlődő dropdown-azonosító a(z) "${question}" kérdésnél.`,
+    throw new ExcelValidationError(
+      "excelErrors.duplicateItemId",
+      { question },
     );
   }
 
@@ -118,9 +131,9 @@ export function parseExcel(
               maxSelections < 1 ||
               maxSelections > (answerOptions?.length ?? 0))
           ) {
-            throw new Error(
-              `A(z) „${row.question}” kérdésnél a maxSelections csak MultipleChoice típushoz adható meg, ` +
-                `és 1 és a válaszlehetőségek száma közötti egész számnak kell lennie.`,
+            throw new ExcelValidationError(
+              "excelErrors.invalidMaxSelections",
+              { question: String(row.question ?? "") },
             );
           }
 
@@ -140,8 +153,9 @@ export function parseExcel(
               : undefined;
 
           if (isFilteredDropDown && !parentQuestionId) {
-            throw new Error(
-              `A szűrt dropdown kérdésnél kötelező a parentQuestion oszlop: "${row.question}".`,
+            throw new ExcelValidationError(
+              "excelErrors.missingParentQuestion",
+              { question: String(row.question ?? "") },
             );
           }
 
@@ -151,8 +165,9 @@ export function parseExcel(
           const allowOther = rawAllowOther === "true" || rawAllowOther === "1";
 
           if (allowOther && !isDropDown && !isFilteredDropDown) {
-            throw new Error(
-              `A(z) „${row.question}” kérdésnél az allowOther csak DropDown vagy FilteredDropDown típushoz adható meg.`,
+            throw new ExcelValidationError(
+              "excelErrors.invalidAllowOther",
+              { question: String(row.question ?? "") },
             );
           }
 
@@ -197,15 +212,19 @@ export function parseExcel(
             !parent ||
             !["DropDown", "FilteredDropDown"].includes(parent.type)
           ) {
-            throw new Error(
-              `A(z) "${child.question}" szűrt dropdown szülője nem létező dropdown kérdés.`,
+            throw new ExcelValidationError(
+              "excelErrors.invalidParentQuestion",
+              { question: String(child.question ?? "") },
             );
           }
 
           if (parent.allowOther && !child.allowOther) {
-            throw new Error(
-              `A(z) "${parent.question}" kérdés engedi az Other választ, ezért a hozzá tartozó ` +
-                `"${child.question}" FilteredDropDown kérdésnél is allowOther=true szükséges.`,
+            throw new ExcelValidationError(
+              "excelErrors.childMustAllowOther",
+              {
+                parent: String(parent.question ?? ""),
+                child: String(child.question ?? ""),
+              },
             );
           }
         });

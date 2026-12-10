@@ -69,7 +69,7 @@
     "deleteQuestionnaireButton": "Ausgewählten Fragebogen löschen",
     "generateQrButton": "QR-Code erstellen",
     "reviewSuggestionsButton": "Vorschläge prüfen",
-    "invalidExcelFile": "Bitte lade eine gültige Excel-Datei hoch (.xlsx oder .xls).",
+    "invalidExcelFile": "Bitte lade eine gültige Excel-Datei hoch (.xlsx, .xls oder .xlsm).",
     "missingDates": "Bitte gib sowohl ein Start- als auch ein Enddatum an.",
     "startBeforeEnd": "Das Startdatum muss vor dem Enddatum liegen.",
     "startInPast": "Das Startdatum darf nicht in der Vergangenheit liegen.",
@@ -206,6 +206,36 @@
     "download": "Herunterladen",
     "print": "Drucken",
     "close": "Schließen"
+  },
+  "adminExtras": {
+    "chooseFile": "Excel-Datei auswählen",
+    "noFileSelected": "Keine Datei ausgewählt."
+  },
+  "savedLinks": {
+    "title": "Gespeicherte Links zur Selbstanmeldung",
+    "empty": "Noch keine Links gespeichert. Erstelle einen mit der Schaltfläche oben!",
+    "enlargeQr": "QR-Code vergrößern",
+    "createdAt": "Erstellt am:",
+    "expiresAt": "Gültig bis:",
+    "validity": "Gültigkeitsdauer:",
+    "copy": "Kopieren",
+    "print": "Drucken",
+    "open": "Öffnen",
+    "delete": "Löschen",
+    "deleted": "Link gelöscht.",
+    "url": "Link zur Selbstanmeldung"
+  },
+  "excelErrors": {
+    "noDropdownOptions": "Die Dropdown-Frage hat keine Optionen: „{{question}}“.",
+    "invalidFilteredItem": "Ungültiger gefilterter Dropdown-Eintrag: „{{entry}}“ bei Frage „{{question}}“. Erwartetes Format: parentId:id=label.",
+    "invalidDropdownItem": "Ungültiger Dropdown-Eintrag: „{{entry}}“ bei Frage „{{question}}“. Erwartetes Format: id=label.",
+    "missingItemFields": "ID und Beschriftung des Dropdown-Eintrags sind erforderlich: „{{question}}“.",
+    "duplicateItemId": "Doppelte Dropdown-ID bei Frage „{{question}}“.",
+    "invalidMaxSelections": "Bei Frage „{{question}}“ ist maxSelections nur für MultipleChoice zulässig und muss eine ganze Zahl zwischen 1 und der Anzahl der Antwortoptionen sein.",
+    "missingParentQuestion": "Die Spalte parentQuestion ist für die gefilterte Dropdown-Frage erforderlich: „{{question}}“.",
+    "invalidAllowOther": "Bei Frage „{{question}}“ ist allowOther nur für DropDown oder FilteredDropDown zulässig.",
+    "invalidParentQuestion": "Die übergeordnete Frage der gefilterten Dropdown-Frage „{{question}}“ ist keine vorhandene Dropdown-Frage.",
+    "childMustAllowOther": "Frage „{{parent}}“ erlaubt eine eigene Antwort. Daher muss auch die FilteredDropDown-Frage „{{child}}“ allowOther=true verwenden."
   },
   "common": {
     "returnHome": "Zurück zur Startseite",

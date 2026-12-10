@@ -69,7 +69,7 @@
     "deleteQuestionnaireButton": "Delete selected questionnaire",
     "generateQrButton": "Generate QR code",
     "reviewSuggestionsButton": "Review suggestions",
-    "invalidExcelFile": "Please upload a valid Excel file (.xlsx or .xls).",
+    "invalidExcelFile": "Please upload a valid Excel file (.xlsx, .xls or .xlsm).",
     "missingDates": "Please set both a start date and an end date.",
     "startBeforeEnd": "Start date must be earlier than end date.",
     "startInPast": "Start date cannot be in the past.",
@@ -206,6 +206,36 @@
     "download": "Download",
     "print": "Print",
     "close": "Close"
+  },
+  "adminExtras": {
+    "chooseFile": "Choose Excel file",
+    "noFileSelected": "No file selected."
+  },
+  "savedLinks": {
+    "title": "Saved self-enrollment links",
+    "empty": "No links saved yet. Generate one using the button above!",
+    "enlargeQr": "Enlarge QR code",
+    "createdAt": "Created:",
+    "expiresAt": "Expires:",
+    "validity": "Validity:",
+    "copy": "Copy",
+    "print": "Print",
+    "open": "Open",
+    "delete": "Delete",
+    "deleted": "Link deleted.",
+    "url": "Self-enrollment link"
+  },
+  "excelErrors": {
+    "noDropdownOptions": "The dropdown question has no options: '{{question}}'.",
+    "invalidFilteredItem": "Invalid filtered dropdown item: '{{entry}}' in question '{{question}}'. Expected format: parentId:id=label.",
+    "invalidDropdownItem": "Invalid dropdown item: '{{entry}}' in question '{{question}}'. Expected format: id=label.",
+    "missingItemFields": "Both the dropdown item ID and label are required: '{{question}}'.",
+    "duplicateItemId": "Duplicate dropdown ID in question '{{question}}'.",
+    "invalidMaxSelections": "In question '{{question}}', maxSelections is only valid for MultipleChoice and must be an integer between 1 and the number of answer options.",
+    "missingParentQuestion": "The parentQuestion column is required for the filtered dropdown question: '{{question}}'.",
+    "invalidAllowOther": "In question '{{question}}', allowOther is only valid for DropDown or FilteredDropDown.",
+    "invalidParentQuestion": "The parent of filtered dropdown question '{{question}}' is not an existing dropdown question.",
+    "childMustAllowOther": "Question '{{parent}}' allows a custom answer, so FilteredDropDown question '{{child}}' must also have allowOther=true."
   },
   "common": {
     "returnHome": "Return to Home",
