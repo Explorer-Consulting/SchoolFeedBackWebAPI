@@ -92,5 +92,19 @@ public sealed class SurveyMetadataConfiguration : IEntityTypeConfiguration<Surve
             cp.Property(p => p.SubjectName).ToJsonProperty("subjectName").IsRequired();
             cp.Property(p => p.StudentSetIds).ToJsonProperty("studentSetIds");
         });
+
+        // InterfaceLabels (optional owned object)
+        builder.OwnsOne(x => x.InterfaceLabels, il =>
+        {
+            il.ToJsonProperty("interfaceLabels");
+
+            il.Property(p => p.SelectionHeading).ToJsonProperty("selectionHeading");
+            il.Property(p => p.SubjectLabel).ToJsonProperty("subjectLabel");
+            il.Property(p => p.SubjectPlaceholder).ToJsonProperty("subjectPlaceholder");
+            il.Property(p => p.TeacherLabel).ToJsonProperty("teacherLabel");
+            il.Property(p => p.TeacherPlaceholder).ToJsonProperty("teacherPlaceholder");
+            il.Property(p => p.SelectionHint).ToJsonProperty("selectionHint");
+            il.Property(p => p.SelectionWarning).ToJsonProperty("selectionWarning");
+        });
     }
 }

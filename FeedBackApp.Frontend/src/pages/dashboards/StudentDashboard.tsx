@@ -205,6 +205,7 @@ export default function StudentDashboard() {
               subjects={context.subjects}
               teachersBySubject={context.teachersBySubject}
               evaluations={context.evaluations}
+              interfaceLabels={context.interfaceLabels}
               onAfterChange={() => {
                 refetchQuestionnaires();
               }}

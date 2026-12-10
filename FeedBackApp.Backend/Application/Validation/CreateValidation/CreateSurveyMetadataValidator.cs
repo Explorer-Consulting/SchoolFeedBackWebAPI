@@ -89,6 +89,11 @@ namespace Application.Validation.CreateValidation
                     }
                 }
             });
+            When(dto => dto.InterfaceLabels is not null, () =>
+            {
+                RuleFor(dto => dto.InterfaceLabels!)
+                    .SetValidator(new QuestionnaireInterfaceLabelsValidator());
+            });
         }
     }
 }

@@ -53,6 +53,50 @@ suggested text and a link to the review page. The e-mail never contains the
 student's identity. Surveys created before this feature notify the addresses
 in `Authorization:AdminEmails` instead.
 
+#### Configurable questionnaire interface labels
+
+To adapt the questionnaire selection box to non-school use cases (such as
+university feedback), you can add an optional **`interfaceLabels`** worksheet
+to the uploaded Excel workbook. Existing Excel files without this worksheet
+continue to work without modification and fall back to the default localized UI
+labels.
+
+Use a two-column key–value table with `key` and `value` headers:
+
+| key | value |
+| --- | --- |
+| `selectionHeading` | `University Feedback` |
+| `subjectLabel` | `Study level` |
+| `subjectPlaceholder` | `Select a study level` |
+| `teacherLabel` | `University` |
+| `teacherPlaceholder` | `Select a university` |
+| `selectionHint` | `Select the study level and university to display the questionnaire.` |
+| `selectionWarning` | `Please select the study level and university.` |
+
+Supported keys:
+
+| Key | Purpose | Default when omitted / blank |
+| --- | --- | --- |
+| `selectionHeading` | Heading of the questionnaire selection box | Localized `feedback.title` (e.g. *"Educational Feedback"*) |
+| `subjectLabel` | Label above the first selection field (default: subject) | Localized `feedback.subjectLabel` (e.g. *"Subject"*) |
+| `subjectPlaceholder` | Placeholder inside the first selection field | Localized `feedback.subjectPlaceholder` (e.g. *"Select a subject"*) |
+| `teacherLabel` | Label above the second selection field (default: teacher) | Localized `feedback.teacherLabel` (e.g. *"Teacher"*) |
+| `teacherPlaceholder` | Placeholder inside the second selection field | Localized `feedback.teacherPlaceholder` (e.g. *"Select a teacher"*) |
+| `selectionHint` | Helper text shown when no questionnaire is selected | Localized `feedback.selectSubjectAndTeacherHint` |
+| `selectionWarning` | Warning toast shown if saving without both selections | Localized `feedback.selectSubjectAndTeacherWarning` |
+
+Rules and behavior:
+- **Multi-word phrases**: Values may contain multiple words, punctuation, and
+  accented/Unicode characters (up to 200 characters after trimming leading and
+  trailing spaces).
+- **Fixed across language switches**: Any label supplied in `interfaceLabels`
+  is displayed verbatim and does **not** change when the user switches the
+  interface language (`en`, `hu`, `ro`, `de`). Omitted or blank keys continue
+  to use the localized defaults for the active interface language.
+- **Validation**: Unknown keys, duplicate keys, rows with a value but no key,
+  or values longer than 200 characters are rejected at upload. Blank rows are
+  ignored.
+
 ### Questionnaire Management
 Delete questionnaires with associated responses and view submission statistics and completion rates.
 

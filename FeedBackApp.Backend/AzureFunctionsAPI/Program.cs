@@ -300,6 +300,7 @@ builder.Services.AddScoped<IValidator<QuestionnaireCreationParamDTO>, Questionna
 builder.Services.AddScoped<IValidator<QuestionnaireDTO>, QuestionnaireValidator>();
 builder.Services.AddScoped<IValidator<QuestionTemplateDTO>, QuestionTemplateValidator>();
 builder.Services.AddScoped<IValidator<StudentSetDTO>, StudentSetValidator>();
+builder.Services.AddScoped<IValidator<QuestionnaireInterfaceLabelsDTO>, QuestionnaireInterfaceLabelsValidator>();
 
 
 builder.Services.AddSingleton<AdminOnlyMiddleware>();

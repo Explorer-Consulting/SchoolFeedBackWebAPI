@@ -5,7 +5,8 @@ import type {
     Question,
     QuestionID,
     QuestionType,
-    DropDownItem
+    DropDownItem,
+    QuestionnaireInterfaceLabels
 } from "@/models/StudentContext";
 
 const type_map: Record<number, QuestionType> = {
@@ -51,10 +52,44 @@ type RawSubject = {
     teachers: RawTeacher[];
 };
 
+type RawInterfaceLabels = {
+    selectionHeading?: string | null;
+    subjectLabel?: string | null;
+    subjectPlaceholder?: string | null;
+    teacherLabel?: string | null;
+    teacherPlaceholder?: string | null;
+    selectionHint?: string | null;
+    selectionWarning?: string | null;
+};
+
 type RawPayload = {
     class: string;
     subjects: RawSubject[];
+    interfaceLabels?: RawInterfaceLabels | null;
 };
+
+function normalizeLabel(value: unknown): string | undefined {
+    if (typeof value !== "string") return undefined;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function toInterfaceLabels(raw?: RawInterfaceLabels | null): QuestionnaireInterfaceLabels | undefined {
+    if (!raw) return undefined;
+
+    const labels: QuestionnaireInterfaceLabels = {
+        selectionHeading: normalizeLabel(raw.selectionHeading),
+        subjectLabel: normalizeLabel(raw.subjectLabel),
+        subjectPlaceholder: normalizeLabel(raw.subjectPlaceholder),
+        teacherLabel: normalizeLabel(raw.teacherLabel),
+        teacherPlaceholder: normalizeLabel(raw.teacherPlaceholder),
+        selectionHint: normalizeLabel(raw.selectionHint),
+        selectionWarning: normalizeLabel(raw.selectionWarning),
+    };
+
+    const hasAny = Object.values(labels).some((v) => v !== undefined);
+    return hasAny ? labels : undefined;
+}
 
 export function toStudentContext(raw: RawPayload): StudentContext {
     const evaluations: Evaluation[] = [];
@@ -148,10 +183,13 @@ export function toStudentContext(raw: RawPayload): StudentContext {
         Array.from(subjectToTeachers.entries()).map(([subj, set]) => [subj, Array.from(set)])
     );
 
+    const interfaceLabels = toInterfaceLabels(raw?.interfaceLabels);
+
     return {
         class: String(raw?.class ?? ""),
         subjects,
         teachersBySubject,
         evaluations,
+        ...(interfaceLabels ? { interfaceLabels } : {}),
     };
 }

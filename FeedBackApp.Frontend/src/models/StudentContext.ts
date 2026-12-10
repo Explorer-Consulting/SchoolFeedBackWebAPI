@@ -51,9 +51,20 @@ export type Evaluation = {
     responses: EvaluationResponses;
 }
 
+export type QuestionnaireInterfaceLabels = {
+    selectionHeading?: string;
+    subjectLabel?: string;
+    subjectPlaceholder?: string;
+    teacherLabel?: string;
+    teacherPlaceholder?: string;
+    selectionHint?: string;
+    selectionWarning?: string;
+};
+
 export type StudentContext = {
     class: string;
     subjects: string[];
     teachersBySubject: Record<string, string[]>;
     evaluations: Evaluation[];
+    interfaceLabels?: QuestionnaireInterfaceLabels;
 }
