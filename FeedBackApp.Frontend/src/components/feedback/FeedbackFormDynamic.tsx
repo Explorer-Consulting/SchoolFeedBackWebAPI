@@ -313,7 +313,9 @@ export function FeedbackFormDynamic({
                                 onClick={onSaveDraft}
                                 disabled={isPerformQuestionnaireUpdating}
                             >
-                                {t("feedback.saveDraftButton")}
+                                {isPerformQuestionnaireUpdating
+                                    ? t("feedback.savingDraftButton")
+                                    : t("feedback.saveDraftButton")}
                             </Button>
                             <Button
                                 className="w-full sm:w-auto"
@@ -321,7 +323,9 @@ export function FeedbackFormDynamic({
                                 onClick={onSubmit}
                                 disabled={isPerformQuestionnaireSubmit}
                             >
-                                {t("feedback.submitButton")}
+                                {isPerformQuestionnaireSubmit
+                                    ? t("feedback.submittingButton")
+                                    : t("feedback.submitButton")}
                             </Button>
                         </div>
                     </CardContent>
