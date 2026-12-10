@@ -28,5 +28,8 @@ namespace Application.DTOs.Survey
 
         [JsonProperty("requireValidation")]
         public bool RequireValidation { get; set; }
+
+        [JsonProperty("interfaceLabels")]
+        public QuestionnaireInterfaceLabelsDTO? InterfaceLabels { get; set; }
     }
 }

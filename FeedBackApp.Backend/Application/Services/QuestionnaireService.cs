@@ -258,7 +258,8 @@ namespace Application.Services
             var response = new QuestionnairesDTO
             {
                 Class = string.Join(", ", studentSetIds),
-                Subjects = new List<SubjectDTO>()
+                Subjects = new List<SubjectDTO>(),
+                InterfaceLabels = surveyMetadata.InterfaceLabels.ToDto()
             };
 
             // subject -> list of teacher emails for those sets

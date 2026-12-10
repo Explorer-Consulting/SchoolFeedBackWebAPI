@@ -20,5 +20,6 @@
         
         public bool RequireValidation { get; set; }
         public string? CreatedByEmail { get; set; }
+        public QuestionnaireInterfaceLabels? InterfaceLabels { get; set; }
     }
 }

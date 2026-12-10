@@ -49,7 +49,8 @@ namespace Application.Extensions.QuestionnaireExtensions
                 CreationParams = dto.CreationParams
                     .Select(c => c.ToModel())
                     .ToList() ?? new List<QuestionnaireCreationParam>(),
-                RequireValidation = dto.RequireValidation
+                RequireValidation = dto.RequireValidation,
+                InterfaceLabels = dto.InterfaceLabels.ToModel()
             };
 
         /// <summary>
@@ -75,7 +76,8 @@ namespace Application.Extensions.QuestionnaireExtensions
                 CreationParams = model.CreationParams
                     .Select(c => c.ToDto())
                     .ToList() ?? new List<QuestionnaireCreationParamDTO>(),
-                RequireValidation = model.RequireValidation
+                RequireValidation = model.RequireValidation,
+                InterfaceLabels = model.InterfaceLabels.ToDto()
             };
 
         /// <summary>
@@ -285,5 +287,50 @@ namespace Application.Extensions.QuestionnaireExtensions
                 Id = model.Id,
                 AnswerConditions = model.AnswerConditions
             };
+
+        /// <summary>
+        /// Maps optional interface label overrides from DTO to domain model, trimming values and normalizing empty objects to <c>null</c>.
+        /// </summary>
+        public static QuestionnaireInterfaceLabels? ToModel(this QuestionnaireInterfaceLabelsDTO? dto)
+        {
+            if (dto is null)
+                return null;
+
+            var model = new QuestionnaireInterfaceLabels
+            {
+                SelectionHeading = NormalizeLabel(dto.SelectionHeading),
+                SubjectLabel = NormalizeLabel(dto.SubjectLabel),
+                SubjectPlaceholder = NormalizeLabel(dto.SubjectPlaceholder),
+                TeacherLabel = NormalizeLabel(dto.TeacherLabel),
+                TeacherPlaceholder = NormalizeLabel(dto.TeacherPlaceholder),
+                SelectionHint = NormalizeLabel(dto.SelectionHint),
+                SelectionWarning = NormalizeLabel(dto.SelectionWarning)
+            };
+
+            return model.IsEmpty() ? null : model;
+        }
+
+        /// <summary>
+        /// Projects optional domain interface label overrides to DTO form, returning <c>null</c> when empty.
+        /// </summary>
+        public static QuestionnaireInterfaceLabelsDTO? ToDto(this QuestionnaireInterfaceLabels? model)
+        {
+            if (model is null || model.IsEmpty())
+                return null;
+
+            return new QuestionnaireInterfaceLabelsDTO
+            {
+                SelectionHeading = NormalizeLabel(model.SelectionHeading),
+                SubjectLabel = NormalizeLabel(model.SubjectLabel),
+                SubjectPlaceholder = NormalizeLabel(model.SubjectPlaceholder),
+                TeacherLabel = NormalizeLabel(model.TeacherLabel),
+                TeacherPlaceholder = NormalizeLabel(model.TeacherPlaceholder),
+                SelectionHint = NormalizeLabel(model.SelectionHint),
+                SelectionWarning = NormalizeLabel(model.SelectionWarning)
+            };
+        }
+
+        private static string? NormalizeLabel(string? value) =>
+            string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 }
