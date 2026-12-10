@@ -69,7 +69,7 @@
     "deleteQuestionnaireButton": "Kiválasztott kérdőív törlése",
     "generateQrButton": "QR-kód generálása",
     "reviewSuggestionsButton": "Javaslatok átnézése",
-    "invalidExcelFile": "Kérjük, tölts fel egy érvényes Excel-fájlt (.xlsx vagy .xls).",
+    "invalidExcelFile": "Kérjük, tölts fel egy érvényes Excel-fájlt (.xlsx, .xls vagy .xlsm).",
     "missingDates": "Kérjük, add meg a kezdő és a záró dátumot is.",
     "startBeforeEnd": "A kezdő dátumnak a záró dátum előtt kell lennie.",
     "startInPast": "A kezdő dátum nem lehet a múltban.",
@@ -184,6 +184,36 @@
     "download": "Letöltés",
     "print": "Nyomtatás",
     "close": "Bezárás"
+  },
+  "adminExtras": {
+    "chooseFile": "Excel-fájl kiválasztása",
+    "noFileSelected": "Nincs kiválasztott fájl."
+  },
+  "savedLinks": {
+    "title": "Mentett önfeliratkozási linkek",
+    "empty": "Még nincsenek mentett linkek. Generálj egyet a fenti gombbal!",
+    "enlargeQr": "QR-kód nagyítása",
+    "createdAt": "Létrehozva:",
+    "expiresAt": "Lejárat:",
+    "validity": "Érvényesség:",
+    "copy": "Másolás",
+    "print": "Nyomtatás",
+    "open": "Megnyitás",
+    "delete": "Törlés",
+    "deleted": "Link törölve.",
+    "url": "Önfeliratkozási link"
+  },
+  "excelErrors": {
+    "noDropdownOptions": "A dropdown kérdéshez nincsenek lehetőségek: „{{question}}”.",
+    "invalidFilteredItem": "Hibás szűrt dropdown elem: „{{entry}}” a(z) „{{question}}” kérdésnél. Elvárt formátum: parentId:id=label.",
+    "invalidDropdownItem": "Hibás dropdown elem: „{{entry}}” a(z) „{{question}}” kérdésnél. Elvárt formátum: id=label.",
+    "missingItemFields": "A dropdown elem azonosítója és felirata is kötelező: „{{question}}”.",
+    "duplicateItemId": "Ismétlődő dropdown-azonosító a(z) „{{question}}” kérdésnél.",
+    "invalidMaxSelections": "A(z) „{{question}}” kérdésnél a maxSelections csak MultipleChoice típushoz adható meg, és 1 és a válaszlehetőségek száma közötti egész számnak kell lennie.",
+    "missingParentQuestion": "A szűrt dropdown kérdésnél kötelező a parentQuestion oszlop: „{{question}}”.",
+    "invalidAllowOther": "A(z) „{{question}}” kérdésnél az allowOther csak DropDown vagy FilteredDropDown típushoz adható meg.",
+    "invalidParentQuestion": "A(z) „{{question}}” szűrt dropdown szülője nem létező dropdown kérdés.",
+    "childMustAllowOther": "A(z) „{{parent}}” kérdés engedi az egyéb választ, ezért a(z) „{{child}}” FilteredDropDown kérdésnél is allowOther=true szükséges."
   },
   "common": {
     "returnHome": "Vissza a kezdőlapra",

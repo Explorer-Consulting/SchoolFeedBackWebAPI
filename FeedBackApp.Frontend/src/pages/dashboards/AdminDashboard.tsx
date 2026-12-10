@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useReviews } from "@/hooks/useReviews";
-import { parseExcel } from "@/utils/parseExcel";
+import {
+  ExcelValidationError,
+  parseExcel,
+} from "@/utils/parseExcel";
 import { useAuthStore } from "@/hooks/useAuth";
 import { Navigate, useNavigate } from "react-router-dom";
 import SavedSelfSignInLinks from "@/components/ui/saved-self-sign-in-links";
@@ -53,6 +56,7 @@ export default function AdminDashboard() {
 
   const displayedQuestionnaires = adminSurveys;
   const [file, setFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const requireValidation = import.meta.env.VITE_REQUIRE_VALIDATION === "true";
 
@@ -108,7 +112,9 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error("Failed to parse Excel:", err);
       toast.error(
-        err instanceof Error ? err.message : t("admin.excelParseFailed")
+        err instanceof ExcelValidationError
+          ? t(err.translationKey, err.values)
+          : t("admin.excelParseFailed")
       );
       return;
     }
@@ -291,13 +297,34 @@ export default function AdminDashboard() {
           placeholder={t("admin.questionnaireTitlePlaceholder")}
         />
 
-        <label className="block mb-1">{t("admin.excelUploadLabel")}</label>
+        <label htmlFor="excel-upload" className="block mb-1">
+          {t("admin.excelUploadLabel")}
+        </label>
         <input
+          id="excel-upload"
+          ref={fileInputRef}
           type="file"
           accept=".xlsx, .xls, .xlsm"
-          className="border rounded p-2 w-full mb-4"
+          className="hidden"
           onChange={handleFileChange}
         />
+
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t("adminExtras.chooseFile")}
+          </Button>
+
+          <span
+            className="min-w-0 break-all text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            {file?.name ?? t("adminExtras.noFileSelected")}
+          </span>
+        </div>
       </CardContent>
 
       <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-3 sm:gap-4">

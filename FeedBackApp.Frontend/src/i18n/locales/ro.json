@@ -69,7 +69,7 @@
     "deleteQuestionnaireButton": "Șterge chestionarul selectat",
     "generateQrButton": "Generează cod QR",
     "reviewSuggestionsButton": "Revizuiește sugestiile",
-    "invalidExcelFile": "Vă rugăm să încărcați un fișier Excel valid (.xlsx sau .xls).",
+    "invalidExcelFile": "Vă rugăm să încărcați un fișier Excel valid (.xlsx, .xls sau .xlsm).",
     "missingDates": "Vă rugăm să setați atât data de început, cât și data de sfârșit.",
     "startBeforeEnd": "Data de început trebuie să fie anterioară datei de sfârșit.",
     "startInPast": "Data de început nu poate fi în trecut.",
@@ -184,6 +184,36 @@
     "download": "Descarcă",
     "print": "Imprimă",
     "close": "Închide"
+  },
+  "adminExtras": {
+    "chooseFile": "Selectează fișierul Excel",
+    "noFileSelected": "Niciun fișier selectat."
+  },
+  "savedLinks": {
+    "title": "Linkuri de autoînscriere salvate",
+    "empty": "Nu există încă linkuri salvate. Generează unul folosind butonul de mai sus!",
+    "enlargeQr": "Mărește codul QR",
+    "createdAt": "Creat la:",
+    "expiresAt": "Expiră la:",
+    "validity": "Valabilitate:",
+    "copy": "Copiază",
+    "print": "Imprimă",
+    "open": "Deschide",
+    "delete": "Șterge",
+    "deleted": "Link șters.",
+    "url": "Link de autoînscriere"
+  },
+  "excelErrors": {
+    "noDropdownOptions": "Întrebarea dropdown nu are opțiuni: „{{question}}”.",
+    "invalidFilteredItem": "Element dropdown filtrat incorect: „{{entry}}” la întrebarea „{{question}}”. Format așteptat: parentId:id=label.",
+    "invalidDropdownItem": "Element dropdown incorect: „{{entry}}” la întrebarea „{{question}}”. Format așteptat: id=label.",
+    "missingItemFields": "Identificatorul și eticheta elementului dropdown sunt obligatorii: „{{question}}”.",
+    "duplicateItemId": "Identificator dropdown duplicat la întrebarea „{{question}}”.",
+    "invalidMaxSelections": "La întrebarea „{{question}}”, maxSelections poate fi utilizat doar pentru tipul MultipleChoice și trebuie să fie un număr întreg între 1 și numărul opțiunilor de răspuns.",
+    "missingParentQuestion": "Coloana parentQuestion este obligatorie pentru întrebarea dropdown filtrată: „{{question}}”.",
+    "invalidAllowOther": "La întrebarea „{{question}}”, allowOther poate fi utilizat doar pentru tipurile DropDown sau FilteredDropDown.",
+    "invalidParentQuestion": "Întrebarea părinte a întrebării dropdown filtrate „{{question}}” nu este o întrebare dropdown existentă.",
+    "childMustAllowOther": "Întrebarea „{{parent}}” permite un răspuns alternativ, de aceea întrebarea FilteredDropDown „{{child}}” trebuie să aibă allowOther=true."
   },
   "common": {
     "returnHome": "Înapoi la pagina principală",

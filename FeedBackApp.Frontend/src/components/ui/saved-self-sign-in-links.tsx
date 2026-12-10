@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { QRCodeSVG } from 'qrcode.react';
 import { Copy, Trash2, ExternalLink, ChevronDown, ChevronUp, Printer } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { selfSignInLinkStorage } from '@/utils/selfSignInLinkStorage';
 import { SelfSignInLink } from '@/models/SelfSignInLink';
 import QrCodeModal from '@/components/ui/qr-code-modal';
@@ -16,6 +17,9 @@ import {
 } from "@/components/ui/collapsible";
 
 export default function SavedSelfSignInLinks() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage ?? i18n.language;
+
   const [savedLinks, setSavedLinks] = useState<SelfSignInLink[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
@@ -35,12 +39,12 @@ export default function SavedSelfSignInLinks() {
   const handleDeleteLink = (id: string) => {
     selfSignInLinkStorage.delete(id);
     setSavedLinks(selfSignInLinkStorage.getAll());
-    toast.success('Link törölve');
+    toast.success(t("savedLinks.deleted"));
   };
 
   const handleCopyUrl = (url: string) => {
     navigator.clipboard.writeText(url);
-    toast.success('Link vágólapra másolva!');
+    toast.success(t("qrCode.linkCopied"));
   };
 
   const handleQrClick = (link: SelfSignInLink) => {
@@ -57,7 +61,7 @@ export default function SavedSelfSignInLinks() {
   };
 
   const formatDate = (isoString: string) => {
-    return new Date(isoString).toLocaleString('hu-HU', {
+    return new Date(isoString).toLocaleString(locale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -68,18 +72,28 @@ export default function SavedSelfSignInLinks() {
 
   const getExpirationLabel = (minutes: number) => {
     const years = minutes / (365 * 24 * 60);
-    if (years >= 1) {
-      return `${Math.round(years)} év`;
-    }
     const days = minutes / (24 * 60);
-    if (days >= 1) {
-      return `${Math.round(days)} nap`;
-    }
     const hours = minutes / 60;
-    if (hours >= 1) {
-      return `${Math.round(hours)} óra`;
+
+    let value = minutes;
+    let unit: "year" | "day" | "hour" | "minute" = "minute";
+
+    if (years >= 1) {
+      value = Math.round(years);
+      unit = "year";
+    } else if (days >= 1) {
+      value = Math.round(days);
+      unit = "day";
+    } else if (hours >= 1) {
+      value = Math.round(hours);
+      unit = "hour";
     }
-    return `${minutes} perc`;
+
+    return new Intl.NumberFormat(locale, {
+      style: "unit",
+      unit,
+      unitDisplay: "long",
+    }).format(value);
   };
 
   return (
@@ -90,7 +104,7 @@ export default function SavedSelfSignInLinks() {
             <button className="flex w-full items-center justify-between px-4 py-2 text-left hover:bg-muted/50 transition-colors rounded">
               <div className="flex items-center gap-3">
                 <span className="text-base font-semibold">
-                    Self Sign-In Linkek
+                    {t("savedLinks.title")}
                 </span>
                 <span className="text-sm text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                   {savedLinks.length}
@@ -109,7 +123,7 @@ export default function SavedSelfSignInLinks() {
               {savedLinks.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
                   <p className="text-sm">
-                    Még nincsenek mentett linkek. Generálj egyet a fenti gombbal!
+                    {t("savedLinks.empty")}
                   </p>
                 </div>
               ) : (
@@ -128,7 +142,8 @@ export default function SavedSelfSignInLinks() {
                               <button
                                 onClick={() => handleQrClick(link)}
                                 className="bg-white p-2 rounded border shadow-sm hover:shadow-md hover:scale-105 transition-all cursor-pointer"
-                                title="Kattints a QR kód nagyításához"
+                                title={t("savedLinks.enlargeQr")}
+                                aria-label={t("savedLinks.enlargeQr")}
                               >
                                 <QRCodeSVG 
                                   id={`qr-${link.id}`}
@@ -147,19 +162,19 @@ export default function SavedSelfSignInLinks() {
                               
                               <div className="space-y-1 text-xs text-muted-foreground">
                                 <div>
-                                  <span className="font-medium">Létrehozva:</span>{' '}
+                                  <span className="font-medium">{t("savedLinks.createdAt")}</span>{' '}
                                   <span className="text-foreground/80">
                                     {formatDate(link.createdAt)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="font-medium">Lejárat:</span>{' '}
+                                  <span className="font-medium">{t("savedLinks.expiresAt")}</span>{' '}
                                   <span className="text-foreground/80">
                                     {formatDate(link.expiresAt)}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="font-medium">Érvényesség:</span>{' '}
+                                  <span className="font-medium">{t("savedLinks.validity")}</span>{' '}
                                   <span className="text-foreground/80">
                                     {getExpirationLabel(link.expirationMinutes)}
                                   </span>
@@ -170,6 +185,7 @@ export default function SavedSelfSignInLinks() {
                                 <Input
                                   value={link.url}
                                   readOnly
+                                  aria-label={t("savedLinks.url")}
                                   className="h-8 text-xs font-mono bg-muted/50 border-muted-foreground/20"
                                 />
                               </div>
@@ -182,40 +198,44 @@ export default function SavedSelfSignInLinks() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleCopyUrl(link.url)}
+                              aria-label={t("savedLinks.copy")}
                               className="flex-1 lg:w-full h-9"
                             >
                               <Copy className="h-4 w-4 lg:mr-2" />
-                              <span className="hidden lg:inline text-xs">Másolás</span>
+                              <span className="hidden lg:inline text-xs">{t("savedLinks.copy")}</span>
                             </Button>
 
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => handlePrintQR(link)}
+                              aria-label={t("savedLinks.print")}
                               className="flex-1 lg:w-full h-9"
                             >
                               <Printer className="h-4 w-4 lg:mr-2" />
-                              <span className="hidden lg:inline text-xs">Nyomtatás</span>
+                              <span className="hidden lg:inline text-xs">{t("savedLinks.print")}</span>
                             </Button>
 
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => window.open(link.url, '_blank')}
+                              aria-label={t("savedLinks.open")}
                               className="flex-1 lg:w-full h-9"
                             >
                               <ExternalLink className="h-4 w-4 lg:mr-2" />
-                              <span className="hidden lg:inline text-xs">Nyitás</span>
+                              <span className="hidden lg:inline text-xs">{t("savedLinks.open")}</span>
                             </Button>
 
                             <Button
                               size="sm"
                               variant="destructive"
                               onClick={() => handleDeleteLink(link.id)}
+                              aria-label={t("savedLinks.delete")}
                               className="flex-1 lg:w-full h-9"
                             >
                               <Trash2 className="h-4 w-4 lg:mr-2" />
-                              <span className="hidden lg:inline text-xs">Törlés</span>
+                              <span className="hidden lg:inline text-xs">{t("savedLinks.delete")}</span>
                             </Button>
                           </div>
                         </div>
@@ -311,9 +331,10 @@ export default function SavedSelfSignInLinks() {
                     fontWeight: 'bold', 
                     color: '#4b5563',
                     display: 'inline-block',
-                    width: '100px'
+                    minWidth: '120px',
+                    marginRight: '8px'
                   }}>
-                    Létrehozva:
+                    {t("savedLinks.createdAt")}
                   </span>
                   <span style={{ color: '#1f2937' }}>
                     {formatDate(printLink.createdAt)}
@@ -325,9 +346,10 @@ export default function SavedSelfSignInLinks() {
                     fontWeight: 'bold', 
                     color: '#4b5563',
                     display: 'inline-block',
-                    width: '100px'
+                    minWidth: '120px',
+                    marginRight: '8px'
                   }}>
-                    Lejárat:
+                    {t("savedLinks.expiresAt")}
                   </span>
                   <span style={{ color: '#1f2937' }}>
                     {formatDate(printLink.expiresAt)}
@@ -339,9 +361,10 @@ export default function SavedSelfSignInLinks() {
                     fontWeight: 'bold', 
                     color: '#4b5563',
                     display: 'inline-block',
-                    width: '100px'
+                    minWidth: '120px',
+                    marginRight: '8px'
                   }}>
-                    Érvényesség:
+                    {t("savedLinks.validity")}
                   </span>
                   <span style={{ color: '#1f2937' }}>
                     {getExpirationLabel(printLink.expirationMinutes)}
