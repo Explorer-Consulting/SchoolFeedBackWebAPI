@@ -1,12 +1,41 @@
 {
   "institutionName": "Tamási Áron Gimnázium",
   "studentIntro": {
-    "paragraphs": [
-      "Kérünk, válaszolj néhány kérdésre a Tamási Áron Gimnázium oktatási tevékenységére vonatkozóan. A felmérés célja az oktatásra vonatkozó tapasztalatok felmérése, illetve ezekre alapozva a megfelelő stratégiák kidolgozása.",
-      "Válaszaid nagyon fontosak számunkra, köszönjük, hogy kitöltöd az alábbi rövid kérdőívet! Kérünk, hogy figyelmesen olvasd el a kérdéseket, mielőtt válaszolsz. Fontos, hogy a visszajelzések objektívek legyenek, a nyelvezet tisztességes legyen, a kifejtett vélemények pedig indokoltak legyenek.",
-      "Ez az űrlap névtelenül és elektronikusan tölthető ki. A válaszokat bizalmasan kezeljük.",
-      "További esetleges kérdésekkel bátran fordulj az osztályotok szülői bizottsági képviselőjéhez."
-    ],
-    "legalNotice": "Jelen kérdőív a Hivatalos Közlöny 2024. augusztus 12-i, 795. számában megjelent, a 2024. augusztus 1-jei 5707. számú tanügyminiszteri rendelettel jóváhagyott Tanulók Statútumának 1. számú melléklete alapján készült."
+    "hu": {
+      "paragraphs": [
+        "Kérünk, válaszolj néhány kérdésre a Tamási Áron Gimnázium oktatási tevékenységére vonatkozóan. A felmérés célja az oktatásra vonatkozó tapasztalatok felmérése, illetve ezekre alapozva a megfelelő stratégiák kidolgozása.",
+        "Válaszaid nagyon fontosak számunkra, köszönjük, hogy kitöltöd az alábbi rövid kérdőívet! Kérünk, hogy figyelmesen olvasd el a kérdéseket, mielőtt válaszolsz. Fontos, hogy a visszajelzések objektívek legyenek, a nyelvezet tisztességes legyen, a kifejtett vélemények pedig indokoltak legyenek.",
+        "Ez az űrlap névtelenül és elektronikusan tölthető ki. A válaszokat bizalmasan kezeljük.",
+        "További esetleges kérdésekkel bátran fordulj az osztályotok szülői bizottsági képviselőjéhez."
+      ],
+      "legalNotice": "Jelen kérdőív a Hivatalos Közlöny 2024. augusztus 12-i, 795. számában megjelent, a 2024. augusztus 1-jei 5707. számú tanügyminiszteri rendelettel jóváhagyott Tanulók Statútumának 1. számú melléklete alapján készült."
+    },
+    "en": {
+      "paragraphs": [
+        "Please answer a few questions about the educational activities of Tamási Áron Gimnázium. The aim of the survey is to assess experiences related to education and, based on them, to develop appropriate strategies.",
+        "Your answers are very important to us, thank you for completing the short questionnaire below! Please read the questions carefully before answering. It is important that the feedback is objective, the language is fair, and the opinions expressed are well-founded.",
+        "This form can be completed anonymously and electronically. Your answers will be treated confidentially.",
+        "If you have any further questions, feel free to contact your class's parent committee representative."
+      ],
+      "legalNotice": "This questionnaire was prepared on the basis of Annex No. 1 of the Student Statute, approved by Ministerial Order of the Minister of Education No. 5707 of 1 August 2024 and published in the Official Gazette No. 795 of 12 August 2024."
+    },
+    "ro": {
+      "paragraphs": [
+        "Te rugăm să răspunzi la câteva întrebări referitoare la activitatea educațională a Liceului Teoretic „Tamási Áron”. Scopul sondajului este evaluarea experiențelor legate de educație și, pe baza acestora, elaborarea unor strategii adecvate.",
+        "Răspunsurile tale sunt foarte importante pentru noi, îți mulțumim că completezi scurtul chestionar de mai jos! Te rugăm să citești cu atenție întrebările înainte de a răspunde. Este important ca feedbackul să fie obiectiv, limbajul să fie corect, iar opiniile exprimate să fie argumentate.",
+        "Acest formular poate fi completat anonim și electronic. Răspunsurile tale vor fi tratate confidențial.",
+        "Pentru eventuale întrebări suplimentare, adresează-te cu încredere reprezentantului comitetului de părinți al clasei voastre."
+      ],
+      "legalNotice": "Prezentul chestionar a fost elaborat pe baza Anexei nr. 1 la Statutul elevului, aprobat prin Ordinul ministrului educației nr. 5707 din 1 august 2024, publicat în Monitorul Oficial nr. 795 din 12 august 2024."
+    },
+    "de": {
+      "paragraphs": [
+        "Bitte beantworte einige Fragen zur Bildungstätigkeit des Tamási Áron Gimnázium. Ziel der Umfrage ist es, die Erfahrungen mit dem Unterricht zu erfassen und auf dieser Grundlage geeignete Strategien zu entwickeln.",
+        "Deine Antworten sind uns sehr wichtig, vielen Dank, dass du den folgenden kurzen Fragebogen ausfüllst! Bitte lies die Fragen aufmerksam durch, bevor du antwortest. Es ist wichtig, dass das Feedback objektiv ist, die Sprache respektvoll bleibt und die geäußerten Meinungen begründet sind.",
+        "Dieses Formular kann anonym und elektronisch ausgefüllt werden. Deine Antworten werden vertraulich behandelt.",
+        "Bei weiteren Fragen wende dich gerne an die Elternvertretung deiner Klasse."
+      ],
+      "legalNotice": "Dieser Fragebogen wurde auf der Grundlage von Anhang Nr. 1 des Schülerstatuts erstellt, das mit der Verordnung des Bildungsministers Nr. 5707 vom 1. August 2024 genehmigt und im Amtsblatt Nr. 795 vom 12. August 2024 veröffentlicht wurde."
+    }
   }
 }

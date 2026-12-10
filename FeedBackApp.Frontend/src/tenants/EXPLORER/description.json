@@ -1,9 +1,29 @@
 {
   "institutionName": "Explorer Consulting",
   "studentIntro": {
-    "paragraphs": [
-      "Kérünk, válaszolj néhány kérdésre az Explorer Consulting informatikai tevékenységére vonatkozóan. Kérünk, hogy figyelmesen olvasd el a kérdéseket, mielőtt válaszolsz. Fontos, hogy a visszajelzések objektívek legyenek, a nyelvezet tisztességes legyen, a kifejtett vélemények pedig indokoltak legyenek.",
-      "Ez az űrlap névtelenül és elektronikusan tölthető ki. A válaszokat bizalmasan kezeljük."
-    ]
+    "hu": {
+      "paragraphs": [
+        "Kérünk, válaszolj néhány kérdésre az Explorer Consulting informatikai tevékenységére vonatkozóan. Kérünk, hogy figyelmesen olvasd el a kérdéseket, mielőtt válaszolsz. Fontos, hogy a visszajelzések objektívek legyenek, a nyelvezet tisztességes legyen, a kifejtett vélemények pedig indokoltak legyenek.",
+        "Ez az űrlap névtelenül és elektronikusan tölthető ki. A válaszokat bizalmasan kezeljük."
+      ]
+    },
+    "en": {
+      "paragraphs": [
+        "Please answer a few questions about the IT activities of Explorer Consulting. Please read the questions carefully before answering. It is important that the feedback is objective, the language is fair, and the opinions expressed are well-founded.",
+        "This form can be completed anonymously and electronically. Your answers will be treated confidentially."
+      ]
+    },
+    "ro": {
+      "paragraphs": [
+        "Te rugăm să răspunzi la câteva întrebări referitoare la activitatea informatică a Explorer Consulting. Te rugăm să citești cu atenție întrebările înainte de a răspunde. Este important ca feedbackul să fie obiectiv, limbajul să fie corect, iar opiniile exprimate să fie argumentate.",
+        "Acest formular poate fi completat anonim și electronic. Răspunsurile tale vor fi tratate confidențial."
+      ]
+    },
+    "de": {
+      "paragraphs": [
+        "Bitte beantworte einige Fragen zur IT-Tätigkeit von Explorer Consulting. Bitte lies die Fragen aufmerksam durch, bevor du antwortest. Es ist wichtig, dass das Feedback objektiv ist, die Sprache respektvoll bleibt und die geäußerten Meinungen begründet sind.",
+        "Dieses Formular kann anonym und elektronisch ausgefüllt werden. Deine Antworten werden vertraulich behandelt."
+      ]
+    }
   }
 }
