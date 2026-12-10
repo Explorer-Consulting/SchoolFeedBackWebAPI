@@ -11,6 +11,9 @@ import { isNewCategory, isMulti } from "@/utils/feedBackFormHelper";
 import { GetQuestionnaireTemplatePreview, SelfOptIn } from "@/api/ReviewApi";  
 import { toast } from "sonner"; 
 import { useAuthStore } from "@/hooks/useAuth";  
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { useTranslation } from "react-i18next";
+import axios from "axios";
 
 type BackendDropDownItem = {
   Id?: string;
@@ -104,13 +107,40 @@ function ReadonlyBlock({ children }: { children: React.ReactNode }) {
   );
 }
 
+type PreviewErrorKey =
+  | "preview.loadError"
+  | "preview.linkExpired"
+  | "preview.notFound"
+  | "preview.selfEnrollmentNotAllowed";
+
+// Map the backend status codes of the preview endpoint to translated messages.
+// The backend returns English plain-text errors, so we never show them directly.
+function toPreviewErrorKey(error: unknown): PreviewErrorKey {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  switch (status) {
+    case 400:
+    case 410:
+      return "preview.linkExpired";
+    case 403:
+      return "preview.selfEnrollmentNotAllowed";
+    case 404:
+      return "preview.notFound";
+    default:
+      return "preview.loadError";
+  }
+}
+
 export default function QuestionnaireTemplatePreview() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [data, setData] = useState<PreviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Store the translation key (not the translated text), so the message
+  // follows the selected interface language after a language switch.
+  const [errorKey, setErrorKey] = useState<PreviewErrorKey | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isEnrolling, setIsEnrolling] = useState(false);
 
   const user = useAuthStore((s) => s.user);
@@ -122,22 +152,24 @@ export default function QuestionnaireTemplatePreview() {
     (async () => {
       try {
         setLoading(true);
+        setErrorKey(null);
         const res = await GetQuestionnaireTemplatePreview(id);
         setData(res);
-      } catch (e: any) {
-        setError(e?.message ?? "Hiba történt a betöltéskor.");
+      } catch (e: unknown) {
+        console.error("Template preview error:", e);
+        setErrorKey(toPreviewErrorKey(e));
       } finally {
         setLoading(false);
       }
     })();
-  }, [id]);
+  }, [id, reloadKey]);
 
   const handleSelfOptIn = async () => {
     if (!id) return;
     
     // Check the user is logged in
     if (!user) {
-      toast.error("Be kell jelentkezned a feliratkozáshoz!");
+      toast.error(t("preview.loginRequired"));
       navigate("/?returnTo=" + encodeURIComponent(window.location.pathname + window.location.search));
       return;
     }
@@ -150,27 +182,31 @@ export default function QuestionnaireTemplatePreview() {
       const optInToken = urlParams.get('optin');
       
       if (!optInToken) {
-        toast.error("Hiányzó opt-in token!");
+        toast.error(t("preview.missingToken"));
         return;
       }
       
       // call api endpoint
       await SelfOptIn(id, optInToken);
-      toast.success("Sikeresen feliratkoztál a kérdőívre!");
+      toast.success(t("preview.enrollSuccess"));
       
       // navigate to the dashboard
       navigate("/dashboard/student");
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Self opt-in error:", error);
-      
-      if (error.response?.status === 401) {
-        toast.error("Be kell jelentkezned a feliratkozáshoz!");
+
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+
+      if (status === 401) {
+        toast.error(t("preview.loginRequired"));
         navigate("/?returnTo=" + encodeURIComponent(window.location.pathname + window.location.search));
-      } else if (error.response?.status === 403) {
-        toast.error("A feliratkozás már nem engedélyezett.");
+      } else if (status === 403) {
+        toast.error(t("preview.enrollNotAllowed"));
+      } else if (status === 410) {
+        toast.error(t("preview.enrollLinkExpired"));
       } else {
-        toast.error("Feliratkozás sikertelen: " + (error.response?.data || error.message));
+        toast.error(t("preview.enrollFailed"));
       }
     } finally {
       setIsEnrolling(false);
@@ -178,7 +214,8 @@ export default function QuestionnaireTemplatePreview() {
   };
 
 
-  const title = data?.title ?? data?.Title ?? "Kérdőív sablon – előnézet";
+  // The title comes from the questionnaire configuration and is shown as is.
+  const title = data?.title ?? data?.Title ?? t("preview.defaultTitle");
   const raw = useMemo(
     () => data?.questionTemplates ?? data?.QuestionTemplates ?? [],
     [data]
@@ -206,8 +243,36 @@ export default function QuestionnaireTemplatePreview() {
     [raw]
   );
 
-  if (loading) return <div className="p-6">Betöltés…</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  const languageBar = (
+    <div className="flex justify-end">
+      <LanguageSwitcher />
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto space-y-4">
+        {languageBar}
+        <p className="text-muted-foreground">{t("preview.loading")}</p>
+      </div>
+    );
+  }
+
+  if (errorKey) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto space-y-4">
+        {languageBar}
+        <div role="alert" className="space-y-2">
+          <p className="text-red-600">{t(errorKey)}</p>
+          {errorKey === "preview.loadError" && (
+            <Button onClick={() => setReloadKey((k) => k + 1)}>
+              {t("preview.retry")}
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   /* ide irányítunk, ha nincs self enrollment */
   const REDIRECT_PATH = "/no-access";
@@ -247,12 +312,14 @@ export default function QuestionnaireTemplatePreview() {
 
     <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-[0.25px] bg-black/30">
         <div className="bg-background rounded-xl border shadow-xl p-6 w-full max-w-md text-center space-y-4">
-          <h2 className="text-lg font-semibold">Ez csak előnézet</h2>
+          {languageBar}
+
+          <h2 className="text-lg font-semibold">{t("preview.previewOnlyTitle")}</h2>
 
           <p className="text-sm text-muted-foreground">
             {selfEnrollmentAllowed
-              ? "A sablon elérhető, fel tudsz iratkozni."
-              : "Ehhez a sablonhoz nem engedélyezett az önfeliratkozás."}
+              ? t("preview.selfEnrollmentAvailable")
+              : t("preview.selfEnrollmentNotAllowed")}
           </p>
 
           {selfEnrollmentAllowed ? (
@@ -267,14 +334,14 @@ export default function QuestionnaireTemplatePreview() {
               onClick={handleSelfOptIn}
               disabled={isEnrolling}
             >
-              {isEnrolling ? "Feliratkozás..." : "Feliratkozok"}
+              {isEnrolling ? t("preview.enrollingButton") : t("preview.enrollButton")}
             </Button>
           ) : (
             <Button
               className="w-full h-11"
               onClick={() => navigate(REDIRECT_PATH)}
             >
-              Tovább az információkhoz →
+              {t("preview.continueToInfo")}
             </Button>
           )}
         </div>

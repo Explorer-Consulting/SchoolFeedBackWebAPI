@@ -229,9 +229,13 @@ export default function StudentDashboard() {
                           if (data?.validationToken) {
                             setValidationToken(data.validationToken);
                           } else {
-                            toast.error(
-                              data?.message ?? t("student.qrTokenFailed"),
+                            // The backend message is English-only, so log it
+                            // and show the translated text to the student.
+                            console.error(
+                              "Validation token error:",
+                              data?.message,
                             );
+                            toast.error(t("student.qrTokenFailed"));
                           }
                         },
                         onError: () => toast.error(t("student.qrTokenError")),
