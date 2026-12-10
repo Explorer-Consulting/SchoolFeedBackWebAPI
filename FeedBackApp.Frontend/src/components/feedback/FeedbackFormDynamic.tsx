@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useReviews } from "@/hooks/useReviews";
 import { useStudentContextStore } from "@/hooks/useStudentContext";
-import { Evaluation, EvaluationResponses, Question, QuestionID } from "@/models/StudentContext";
+import { Evaluation, EvaluationResponses, Question, QuestionID, QuestionnaireInterfaceLabels } from "@/models/StudentContext";
 import { clearFilteredChildren, deleteHiddenAnswers, ensureInitialAnswers, getVisibleQuestions, isMulti, isNewCategory } from "@/utils/feedBackFormHelper";
 import { toBackendPayload } from "@/utils/toBackendPayload";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -16,6 +16,7 @@ type FeedbackFormDynamicProps = {
     subjects: string[];
     teachersBySubject: Record<string, string[]>;
     evaluations: Evaluation[];
+    interfaceLabels?: QuestionnaireInterfaceLabels;
     onAfterChange: () => void;
 }
 
@@ -23,8 +24,17 @@ export function FeedbackFormDynamic({
     subjects,
     teachersBySubject,
     evaluations,
+    interfaceLabels,
     onAfterChange }: FeedbackFormDynamicProps) {
     const { t } = useTranslation();
+
+    const selectionHeading = interfaceLabels?.selectionHeading || t("feedback.title");
+    const subjectLabel = interfaceLabels?.subjectLabel || t("feedback.subjectLabel");
+    const subjectPlaceholder = interfaceLabels?.subjectPlaceholder || t("feedback.subjectPlaceholder");
+    const teacherLabel = interfaceLabels?.teacherLabel || t("feedback.teacherLabel");
+    const teacherPlaceholder = interfaceLabels?.teacherPlaceholder || t("feedback.teacherPlaceholder");
+    const selectionHint = interfaceLabels?.selectionHint || t("feedback.selectSubjectAndTeacherHint");
+    const selectionWarning = interfaceLabels?.selectionWarning || t("feedback.selectSubjectAndTeacherWarning");
 
     const {
         performQuestionnaireUpdate,
@@ -141,7 +151,7 @@ export function FeedbackFormDynamic({
         if (!id) return;
 
         if (!subject || !teacher) {
-            toast.warning(t("feedback.selectSubjectAndTeacherWarning"));
+            toast.warning(selectionWarning);
             return;
         }
 
@@ -161,7 +171,7 @@ export function FeedbackFormDynamic({
                 onError: () => { toast.error(t("feedback.draftSaveError")); }
             }
         )
-    }, [answers, currentEvaluation, id, onAfterChange, performQuestionnaireUpdate, subject, t, teacher, visibleQuestions]);
+    }, [answers, currentEvaluation, id, onAfterChange, performQuestionnaireUpdate, selectionWarning, subject, t, teacher, visibleQuestions]);
 
     useEffect(() => {
         const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -211,15 +221,15 @@ export function FeedbackFormDynamic({
         <>
             <Card className="mb-6">
                 <CardHeader>
-                    <CardTitle>{t("feedback.title")}</CardTitle>
+                    <CardTitle>{selectionHeading}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <section className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
-                            <Label htmlFor="subject">{t("feedback.subjectLabel")}</Label>
+                            <Label htmlFor="subject">{subjectLabel}</Label>
                             <Select value={subject ?? ""} onValueChange={onSubjectChange}>
                                 <SelectTrigger id="subject">
-                                    <SelectValue placeholder={t("feedback.subjectPlaceholder")} />
+                                    <SelectValue placeholder={subjectPlaceholder} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {subjects.map((s) => (
@@ -230,10 +240,10 @@ export function FeedbackFormDynamic({
                         </div>
 
                         <div className="space-y-2">
-                            <Label htmlFor="teacher">{t("feedback.teacherLabel")}</Label>
+                            <Label htmlFor="teacher">{teacherLabel}</Label>
                             <Select value={teacher ?? ""} onValueChange={setTeacher} disabled={!subject}>
                                 <SelectTrigger id="teacher">
-                                    <SelectValue placeholder={t("feedback.teacherPlaceholder")} />
+                                    <SelectValue placeholder={teacherPlaceholder} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {teachersForSubject.map((teacherName) => (
@@ -302,7 +312,7 @@ export function FeedbackFormDynamic({
                             </section>
                         ) : (
                             <div className="text-muted-foreground">
-                                {t("feedback.selectSubjectAndTeacherHint")}
+                                {selectionHint}
                             </div>
                         )}
 

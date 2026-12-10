@@ -1,5 +1,108 @@
-import type { DropDownItem } from "@/models/StudentContext";
+import type {
+  DropDownItem,
+  QuestionnaireInterfaceLabels,
+} from "@/models/StudentContext";
 import * as XLSX from "xlsx";
+
+const INTERFACE_LABELS_SHEET_NAME = "interfaceLabels";
+const MAX_INTERFACE_LABEL_LENGTH = 200;
+
+const INTERFACE_LABEL_KEYS = [
+  "selectionHeading",
+  "subjectLabel",
+  "subjectPlaceholder",
+  "teacherLabel",
+  "teacherPlaceholder",
+  "selectionHint",
+  "selectionWarning",
+] as const;
+
+type InterfaceLabelKey = (typeof INTERFACE_LABEL_KEYS)[number];
+const INTERFACE_LABEL_KEY_SET = new Set<string>(INTERFACE_LABEL_KEYS);
+
+export function parseInterfaceLabels(
+  workbook: XLSX.WorkBook,
+): QuestionnaireInterfaceLabels | undefined {
+  const sheet = workbook.Sheets[INTERFACE_LABELS_SHEET_NAME];
+  if (!sheet) {
+    return undefined;
+  }
+
+  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+    header: 1,
+    defval: "",
+  });
+
+  const headerRowIndex = rows.findIndex((row) =>
+    row.some((cell) => String(cell ?? "").trim() !== ""),
+  );
+
+  if (headerRowIndex === -1) {
+    return undefined;
+  }
+
+  const headerRow = rows[headerRowIndex].map((cell) =>
+    String(cell ?? "")
+      .trim()
+      .toLowerCase(),
+  );
+  const keyColIndex = headerRow.indexOf("key");
+  const valueColIndex = headerRow.indexOf("value");
+
+  if (keyColIndex === -1 || valueColIndex === -1) {
+    throw new Error(
+      `The "${INTERFACE_LABELS_SHEET_NAME}" worksheet must contain "key" and "value" header columns.`,
+    );
+  }
+
+  const labels: QuestionnaireInterfaceLabels = {};
+  const seenKeys = new Set<string>();
+
+  for (let i = headerRowIndex + 1; i < rows.length; i++) {
+    const row = rows[i];
+    const rawKey = String(row[keyColIndex] ?? "").trim();
+    const rawValue = String(row[valueColIndex] ?? "").trim();
+
+    if (!rawKey && !rawValue) {
+      continue;
+    }
+
+    if (!rawKey) {
+      throw new Error(
+        `Missing key for value "${rawValue}" in row ${i + 1} of the "${INTERFACE_LABELS_SHEET_NAME}" worksheet.`,
+      );
+    }
+
+    if (!INTERFACE_LABEL_KEY_SET.has(rawKey)) {
+      throw new Error(
+        `Unknown key "${rawKey}" in the "${INTERFACE_LABELS_SHEET_NAME}" worksheet. ` +
+          `Supported keys: ${INTERFACE_LABEL_KEYS.join(", ")}.`,
+      );
+    }
+
+    if (seenKeys.has(rawKey)) {
+      throw new Error(
+        `Duplicate key "${rawKey}" in the "${INTERFACE_LABELS_SHEET_NAME}" worksheet.`,
+      );
+    }
+    seenKeys.add(rawKey);
+
+    if (!rawValue) {
+      continue;
+    }
+
+    if (rawValue.length > MAX_INTERFACE_LABEL_LENGTH) {
+      throw new Error(
+        `Interface label "${rawKey}" in the "${INTERFACE_LABELS_SHEET_NAME}" worksheet ` +
+          `cannot exceed ${MAX_INTERFACE_LABEL_LENGTH} characters.`,
+      );
+    }
+
+    labels[rawKey as InterfaceLabelKey] = rawValue;
+  }
+
+  return Object.keys(labels).length > 0 ? labels : undefined;
+}
 
 function parseDropDownItems(
   cell: unknown,
@@ -81,6 +184,7 @@ export function parseExcel(
           "teachers",
           "questionnaireCreationParams",
           "sheetList",
+          INTERFACE_LABELS_SHEET_NAME,
         ];
         const studentSets = workbook.SheetNames.filter(
           (name) => !reserved.includes(name),
@@ -240,6 +344,9 @@ export function parseExcel(
               .filter((cell) => cell && cell.toString().trim() !== ""),
           }));
 
+        // --- interfaceLabels (optional)
+        const interfaceLabels = parseInterfaceLabels(workbook);
+
         const payload = {
           startDate,
           endDate,
@@ -248,6 +355,7 @@ export function parseExcel(
           questionnaireTemplate,
           teachers,
           questionnaireCreationParams,
+          ...(interfaceLabels ? { interfaceLabels } : {}),
         };
 
         resolve(payload);
