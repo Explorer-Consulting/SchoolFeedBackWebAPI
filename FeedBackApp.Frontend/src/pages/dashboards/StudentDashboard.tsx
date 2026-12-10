@@ -1,30 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useReviews } from "../../hooks/useReviews";
-import { useAuthStore } from '@/hooks/useAuth'
+import { useAuthStore } from "@/hooks/useAuth";
 import { useStudentContextStore } from "@/hooks/useStudentContext";
 import { toStudentContext } from "@/utils/toStudentContext";
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FeedbackFormDynamic } from "@/components/feedback/FeedbackFormDynamic";
-import { getUnansweredCount } from "@/utils/utils.ts"
+import { getUnansweredCount } from "@/utils/utils.ts";
 import { useEffect, useState, useRef } from "react";
 import { celebrateConfettiRed } from "@/utils/celebrate";
 import QrCodeModal from "@/components/ui/qr-code-modal";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { tenant } from "@/tenant"
+import { getStudentIntro } from "@/tenant";
 
 export default function StudentDashboard() {
   const { t, i18n } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
-  const {
-    selectedSurveyId,
-    setSelectedSurveyId,
-    context,
-    setContext,
-  } = useStudentContextStore();
+  const { selectedSurveyId, setSelectedSurveyId, context, setContext } =
+    useStudentContextStore();
 
   const {
     querySurveys,
@@ -62,7 +58,12 @@ export default function StudentDashboard() {
     const prevUnanswered = prevUnansweredRef.current;
     const sameSurvey = prevSurveyIdRef.current === selectedSurveyId;
 
-    if (sameSurvey && prevUnanswered !== null && prevUnanswered > 0 && unanswered === 0) {
+    if (
+      sameSurvey &&
+      prevUnanswered !== null &&
+      prevUnanswered > 0 &&
+      unanswered === 0
+    ) {
       celebrateConfettiRed();
     }
 
@@ -75,8 +76,10 @@ export default function StudentDashboard() {
   }
 
   if (user.role !== "Student") {
-    return <Navigate to="/no-access" replace />
+    return <Navigate to="/no-access" replace />;
   }
+
+  const intro = getStudentIntro(i18n.language);
 
   return (
     <main className="container mx-auto px-6 py-10 space-y-10">
@@ -99,11 +102,11 @@ export default function StudentDashboard() {
       <section className="space-y-6">
         <Card>
           <CardContent className="space-y-3 text-muted-foreground py-6">
-            {tenant.studentIntro.paragraphs.map((text, i) => (
+            {intro.paragraphs.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
-            {tenant.studentIntro.legalNotice && (
-              <p>{tenant.studentIntro.legalNotice}</p>
+            {intro.legalNotice && (
+              <p>{intro.legalNotice}</p>
             )}
           </CardContent>
         </Card>
@@ -116,27 +119,36 @@ export default function StudentDashboard() {
             {isErrorSurveys ? (
               <div role="alert" className="space-y-2">
                 <p>{t("student.loadSurveysError")}</p>
-                <Button onClick={() => refetchSurveys()}>{t("student.retry")}</Button>
+                <Button onClick={() => refetchSurveys()}>
+                  {t("student.retry")}
+                </Button>
               </div>
             ) : isLoadingSurveys || !querySurveys ? (
-              <p className="text-sm text-muted-foreground">{t("student.loading")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("student.loading")}
+              </p>
             ) : (
               <ul className="space-y-2">
-                {querySurveys.map(s => {
+                {querySurveys.map((s) => {
                   const selected = selectedSurveyId === s.id;
                   return (
                     <li key={s.id}>
                       <button
                         type="button"
                         onClick={() => setSelectedSurveyId(s.id)}
-                        className={`w-full text-left px-3 py-2 rounded-md transition ${selected ? "bg-primary text-white" : "bg-muted hover:bg-accent"
-                          }`}
+                        className={`w-full text-left px-3 py-2 rounded-md transition ${
+                          selected
+                            ? "bg-primary text-white"
+                            : "bg-muted hover:bg-accent"
+                        }`}
                       >
                         <div className="font-medium">{s.title}</div>
                         {s.endDate && (
                           <div className="text-xs opacity-80">
                             {t("student.deadline", {
-                              date: new Date(s.endDate).toLocaleDateString(i18n.language),
+                              date: new Date(s.endDate).toLocaleDateString(
+                                i18n.language,
+                              ),
                             })}
                           </div>
                         )}
@@ -145,7 +157,9 @@ export default function StudentDashboard() {
                   );
                 })}
                 {querySurveys.length === 0 && (
-                  <li className="text-sm text-muted-foreground">{t("student.noActiveSurveys")}</li>
+                  <li className="text-sm text-muted-foreground">
+                    {t("student.noActiveSurveys")}
+                  </li>
                 )}
               </ul>
             )}
@@ -167,17 +181,23 @@ export default function StudentDashboard() {
           <Card>
             <CardContent className="space-y-2 py-4" role="alert">
               <p>{t("student.loadQuestionnaireError")}</p>
-              <Button onClick={() => refetchQuestionnaires()}>{t("student.retry")}</Button>
+              <Button onClick={() => refetchQuestionnaires()}>
+                {t("student.retry")}
+              </Button>
             </CardContent>
           </Card>
         ) : isLoadingQuestionnaire || !context ? (
-          <p className="text-sm text-muted-foreground">{t("student.loadingQuestionnaire")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("student.loadingQuestionnaire")}
+          </p>
         ) : context.subjects.length > 0 ? (
           <>
             <Card>
               <CardContent className="py-4 text-muted-foreground">
                 <p className="text-sm sm:text-base">
-                  {t("student.unansweredCount", { count: getUnansweredCount(context) })}
+                  {t("student.unansweredCount", {
+                    count: getUnansweredCount(context),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -196,9 +216,7 @@ export default function StudentDashboard() {
               <CardTitle>{t("student.completedTitle")}</CardTitle>
             </CardHeader>
             <CardContent className="text-muted-foreground py-4">
-              <p>
-                {t("student.completedText")}
-              </p>
+              <p>{t("student.completedText")}</p>
               {requireValidation && getUnansweredCount(context) === 0 && (
                 <Button
                   disabled={isGeneratingValidationToken}
@@ -209,13 +227,15 @@ export default function StudentDashboard() {
                       {
                         onSuccess: (data) => {
                           if (data?.validationToken) {
-                            setValidationToken(data.validationToken)
+                            setValidationToken(data.validationToken);
                           } else {
-                            toast.error(data?.message ?? t("student.qrTokenFailed"))
+                            toast.error(
+                              data?.message ?? t("student.qrTokenFailed"),
+                            );
                           }
                         },
-                        onError: () => toast.error(t("student.qrTokenError"))
-                      }
+                        onError: () => toast.error(t("student.qrTokenError")),
+                      },
                     );
                   }}
                 >
