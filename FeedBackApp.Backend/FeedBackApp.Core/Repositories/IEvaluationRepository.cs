@@ -9,7 +9,7 @@ namespace FeedBackApp.Core.Repositories
         Task<Questionnaire?> GetQuestionnaireByIdAsync(string id);
         Task<QuestionnaireTemplate?> GetQuestionTemplateBySurveyIdAsync(string surevyId);
         Task<Questionnaire?> GetQuestionnaresByIdAsNoTrackingAsync(string id);
-        Task<DateTime?> GetEndDateBySurveyId(string surveyId);
+        Task<SurveyMetadata?> GetSurveyByIdAsync(string surveyId);
 
     }
 }

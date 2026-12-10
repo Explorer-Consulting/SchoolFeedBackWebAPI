@@ -61,8 +61,11 @@ namespace Application.Services
         public async Task<List<GetSurveyMetadataDTO>> GetSurveyMetadataForStudent(string studentEmail)
         {
             var metadatas = await _questionnaireRepository.GetSurveyMetadataForStudentAsync(studentEmail);
-            metadatas = metadatas.Where(m => m.StartDate <= DateTime.UtcNow).ToList();
-            metadatas = metadatas.Where(m => m.EndDate >= DateTime.UtcNow).ToList();
+            var now = DateTime.UtcNow;
+
+            metadatas = metadatas
+                .Where(m => m.StartDate <= now && now <= m.EndDate)
+                .ToList();
             List<GetSurveyMetadataDTO> dto = metadatas.Select(x => x.ToGetDto()).ToList();
             return dto;
         }

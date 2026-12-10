@@ -154,6 +154,37 @@
     "partialApproveError": "{{count}} Vorschläge wurden geprüft, die übrigen nicht. Die Liste wurde aktualisiert; überprüfe die ausstehenden Vorschläge.",
     "approveFailed": "Die Vorschläge konnten nicht geprüft werden. Überprüfe die aktualisierte Liste."
   },
+  "questions": {
+    "dropdown": {
+      "selectOption": "Wähle eine Option...",
+      "searchOptions": "Optionen durchsuchen...",
+      "noOptions": "Keine Optionen verfügbar",
+      "noMatches": "Keine passenden Optionen gefunden.",
+      "selectParentFirst": "Wähle zuerst eine Option aus der oberen Liste",
+      "missingOptionPlaceholder": "Gib die fehlende Option ein...",
+      "otherValue": "Sonstiges: {{value}}",
+      "editSuggestion": "Vorschlag bearbeiten",
+      "cantFindOption": "Findest du deine Option nicht?",
+      "suggestOption": "Option vorschlagen",
+      "useAnswer": "Diese Antwort verwenden"
+    },
+    "openEndedPlaceholder": "Kurze Antwort...",
+    "numberPlaceholder": "Gib eine Zahl ein...",
+    "otherPlaceholder": "Sonstiges, und zwar:",
+    "selectionLimit": "Maximal auswählbar: {{max}}. Ausgewählt: {{selected}}.",
+    "characterCount": "{{current}}/{{max}} Zeichen (mindestens {{min}})"
+  },
+  "qrCode": {
+    "linkCopied": "Link in die Zwischenablage kopiert!",
+    "downloaded": "QR-Code heruntergeladen!",
+    "printOpened": "Druckdialog geöffnet!",
+    "shareableLink": "Link zum Teilen:",
+    "copyLink": "Link kopieren",
+    "expiresAt": "Gültig bis: {{date}}",
+    "download": "Herunterladen",
+    "print": "Drucken",
+    "close": "Schließen"
+  },
   "common": {
     "returnHome": "Zurück zur Startseite",
     "noAccessTitle": "Hoppla, du hast keinen Zugriff!",

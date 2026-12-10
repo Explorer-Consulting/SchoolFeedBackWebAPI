@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/popover";
 import { Check, ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import QuestionWrapper from "./QuestionWrapper";
 import type { BaseQuestionProps } from "./types";
 
@@ -31,10 +32,10 @@ export default function DropDown({
   isInvalid,
   description,
   readOnly,
-  emptyPlaceholder = "No options available",
+  emptyPlaceholder,
   showQuestionLabel = true,
-  placeholder = "Select an option...",
-  searchPlaceholder = "Search options...",
+  placeholder,
+  searchPlaceholder,
   forceOtherInput = false,
 }: BaseQuestionProps & {
   emptyPlaceholder?: string;
@@ -43,6 +44,17 @@ export default function DropDown({
   searchPlaceholder?: string;
   forceOtherInput?: boolean;
 }) {
+  const { t } = useTranslation();
+
+  const resolvedEmptyPlaceholder =
+    emptyPlaceholder ?? t("questions.dropdown.noOptions");
+
+  const resolvedPlaceholder =
+    placeholder ?? t("questions.dropdown.selectOption");
+
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? t("questions.dropdown.searchOptions");
+
   const inputId = useId();
   const otherInputId = `${inputId}-other`;
   const descriptionId = `${inputId}-description`;
@@ -107,7 +119,7 @@ export default function DropDown({
           id={otherInputId}
           value={currentValue}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Enter the missing option..."
+          placeholder={t("questions.dropdown.missingOptionPlaceholder")}
           disabled={readOnly}
           aria-invalid={isInvalid}
           className="w-full max-w-md"
@@ -127,8 +139,10 @@ export default function DropDown({
             >
               <span className="truncate">
                 {selectedItem?.label ||
-                  (savedOther ? `Other: ${savedOther}` : "") ||
-                  (hasOptions ? placeholder : emptyPlaceholder)}
+                  (savedOther
+                    ? t("questions.dropdown.otherValue", { value: savedOther })
+                    : "") ||
+                  (hasOptions ? resolvedPlaceholder : resolvedEmptyPlaceholder)}
               </span>
               <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
@@ -137,10 +151,20 @@ export default function DropDown({
           <PopoverContent
             align="start"
             className="w-[var(--radix-popover-trigger-width)] p-0"
+            onInteractOutside={(event) => {
+              const target = event.target;
+
+              if (
+                target instanceof Element &&
+                target.closest("[data-language-switcher]")
+              ) {
+                event.preventDefault();
+              }
+            }}
           >
             <Command shouldFilter={false} label={q.text}>
               <CommandInput
-                placeholder={searchPlaceholder}
+                placeholder={resolvedSearchPlaceholder}
                 value={search}
                 onValueChange={setSearch}
               />
@@ -164,7 +188,7 @@ export default function DropDown({
                     role="status"
                     className="px-3 py-2 text-sm text-muted-foreground"
                   >
-                    No matching options.
+                    {t("questions.dropdown.noMatches")}
                   </p>
                 )}
               </CommandList>
@@ -178,20 +202,22 @@ export default function DropDown({
                   onClick={() => setOtherDraft(savedOther)}
                 >
                   {savedOther
-                    ? "Edit your suggestion"
-                    : "Can't find your option?"}
+                    ? t("questions.dropdown.editSuggestion")
+                    : t("questions.dropdown.cantFindOption")}
                 </button>
               </div>
             )}
 
             {allowOther && otherDraft !== null && (
               <div className="space-y-2 border-t p-3">
-                <Label htmlFor={otherInputId}>Suggest an option</Label>
+                <Label htmlFor={otherInputId}>
+                  {t("questions.dropdown.suggestOption")}
+                </Label>
                 <Input
                   id={otherInputId}
                   autoFocus
                   value={otherText}
-                  placeholder="Enter the missing option..."
+                  placeholder={t("questions.dropdown.missingOptionPlaceholder")}
                   onChange={(event) => setOtherDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (
@@ -209,7 +235,7 @@ export default function DropDown({
                   disabled={!otherText.trim()}
                   onClick={applyOther}
                 >
-                  Use this answer
+                  {t("questions.dropdown.useAnswer")}
                 </Button>
               </div>
             )}

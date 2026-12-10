@@ -11,15 +11,14 @@ import { Navigate, useNavigate } from "react-router-dom";
 import SavedSelfSignInLinks from "@/components/ui/saved-self-sign-in-links";
 import { selfSignInLinkStorage } from "@/utils/selfSignInLinkStorage";
 import QrCodeModal from "@/components/ui/qr-code-modal";
-import { isDateValid } from "@/utils/utils";
 import axios from "axios";
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [startDate, setStartDate] = useState<Date | undefined>();
+  const [startDate, setStartDate] = useState("");
   const user = useAuthStore((s) => s.user);
-  const [endDate, setEndDate] = useState<Date | undefined>();
+  const [endDate, setEndDate] = useState("");
   const [selectedQuestionnaireId, setSelectedQuestionnaireId] = useState<
     string | undefined
   >();
@@ -87,13 +86,6 @@ export default function AdminDashboard() {
       return;
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (startDate < today) {
-      toast.warning(t("admin.startInPast"));
-      return;
-    }
-
     if (!title) {
       toast.warning(t("admin.missingTitle"));
       return;
@@ -104,18 +96,12 @@ export default function AdminDashboard() {
       return;
     }
 
-    const startDay = startDate.toISOString().slice(0, 10);
-    const endDay = endDate.toISOString().slice(0, 10);
-
-    const startsAt = new Date(`${startDay}T00:00:00`).toISOString();
-    const endsAt = new Date(`${endDay}T23:59:59.999`).toISOString();
-
     let payload;
     try {
       payload = await parseExcel(
         file,
-        startsAt,
-        endsAt,
+        startDate,
+        endDate,
         title,
       );
       payload = { ...payload, requireValidation };
@@ -129,8 +115,8 @@ export default function AdminDashboard() {
 
     createQuestionnaires(payload, {
       onSuccess: () => {
-        setStartDate(undefined);
-        setEndDate(undefined);
+        setStartDate("");
+        setEndDate("");
         setTitle("");
         toast.success(t("admin.questionnairesCreated"));
         refetchAdminSurveys();
@@ -276,20 +262,24 @@ export default function AdminDashboard() {
       </header>
 
       <CardContent>
-        <label className="block mb-1">{t("admin.startDateLabel")}</label>
+        <label className="block mb-1">
+          {t("admin.startDateLabel")}
+        </label>
         <input
           type="date"
           className="border rounded p-2 w-full mb-4"
-          value={isDateValid(startDate) ? startDate.toISOString().split("T")[0] : ""}
-          onChange={(e) => setStartDate(new Date(e.target.value))}
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
         />
 
-        <label className="block mb-1">{t("admin.endDateLabel")}</label>
+        <label className="block mb-1">
+          {t("admin.endDateLabel")}
+        </label>
         <input
           type="date"
           className="border rounded p-2 w-full mb-4"
-          value={isDateValid(endDate) ? endDate.toISOString().split("T")[0] : ""}
-          onChange={(e) => setEndDate(new Date(e.target.value))}
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
         />
 
         <label className="block mb-1">{t("admin.questionnaireTitleLabel")}</label>

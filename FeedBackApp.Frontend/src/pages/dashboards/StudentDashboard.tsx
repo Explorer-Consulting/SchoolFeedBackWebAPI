@@ -1,19 +1,19 @@
+import { FeedbackFormDynamic } from "@/components/feedback/FeedbackFormDynamic";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useReviews } from "../../hooks/useReviews";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import QrCodeModal from "@/components/ui/qr-code-modal";
 import { useAuthStore } from "@/hooks/useAuth";
 import { useStudentContextStore } from "@/hooks/useStudentContext";
-import { toStudentContext } from "@/utils/toStudentContext";
-import { Navigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import { FeedbackFormDynamic } from "@/components/feedback/FeedbackFormDynamic";
-import { getUnansweredCount } from "@/utils/utils.ts";
-import { useEffect, useState, useRef } from "react";
-import { celebrateConfettiRed } from "@/utils/celebrate";
-import QrCodeModal from "@/components/ui/qr-code-modal";
-import { LanguageSwitcher } from "@/components/ui/language-switcher";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { getStudentIntro } from "@/tenant";
+import { celebrateConfettiRed } from "@/utils/celebrate";
+import { toStudentContext } from "@/utils/toStudentContext";
+import { getUnansweredCount } from "@/utils/utils.ts";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Navigate } from "react-router-dom";
+import { toast } from "sonner";
+import { useReviews } from "../../hooks/useReviews";
 
 export default function StudentDashboard() {
   const { t, i18n } = useTranslation();
@@ -90,12 +90,14 @@ export default function StudentDashboard() {
             <span className="text-primary">{user.firstName}</span>!
           </h1>
           <div className="flex items-center gap-4">
-            <LanguageSwitcher />
             <img
               src={import.meta.env.VITE_DASHBOARD_IMAGE_PATH}
               className="block shrink-0 object-contain h-auto w-[120px] sm:w-[180px] md:w-[260px] lg:w-[320px] xl:w-[380px]"
             />
           </div>
+        </div>
+        <div className="mt-4 flex justify-end">
+          <LanguageSwitcher />
         </div>
       </header>
 
@@ -105,9 +107,7 @@ export default function StudentDashboard() {
             {intro.paragraphs.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
-            {intro.legalNotice && (
-              <p>{intro.legalNotice}</p>
-            )}
+            {intro.legalNotice && <p>{intro.legalNotice}</p>}
           </CardContent>
         </Card>
 
