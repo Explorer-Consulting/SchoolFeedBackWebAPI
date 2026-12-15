@@ -113,7 +113,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             // 5. Authorize (Check Whitelist/Admin)
             bool isAdmin = IsAdmin(payload.Email);
 
-            if (!IsAuthorizedEmail(payload.Email,students,isAdmin))
+            if (!IsAuthorizedEmail(payload.Email, students, isAdmin))
             {
                 _logger.LogWarning("Unauthorized login attempt. Email: {Email}", payload.Email);
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "User not found", origin);
@@ -144,7 +144,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             // 2. Parse Body
             var body = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<SendOtpRequest>(body);
-            
+
             if (data is null || string.IsNullOrWhiteSpace(data.Email))
             {
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.BadRequest, "Email is required", origin);
@@ -152,7 +152,8 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             var email = data.Email.Trim().ToLowerInvariant();
 
-            if(!IsValidEmailFormat(email)){
+            if (!IsValidEmailFormat(email))
+            {
                 _logger.LogWarning("Invalid email format in OTP request: {Email}", email);
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.BadRequest, "Invalid email format", origin);
             }
@@ -163,7 +164,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             bool isAdmin = IsAdmin(email);
 
             // LOGIC FIX: Changed from (students.Contains && !isAdmin) to (!students.Contains && !isAdmin)
-            if (!IsAuthorizedEmail(email,students,isAdmin))
+            if (!IsAuthorizedEmail(email, students, isAdmin))
             {
                 _logger.LogWarning("Unauthorized OTP request. Email: {Email}", email);
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "User not found", origin);
@@ -185,7 +186,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 }
 
                 _logger.LogInformation("OTP email sent successfully to {Email}", email);
-                
+
                 var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
                 AddCorsHeaders(response, origin);
                 await response.WriteAsJsonAsync(new { message = "OTP sent successfully" });
@@ -274,7 +275,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             if (string.IsNullOrWhiteSpace(email))
             {
-                return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "Email not available from Microsoft account", origin); 
+                return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "Email not available from Microsoft account", origin);
             }
 
             // Authorization (UGYANAZ, mint Google)
@@ -284,7 +285,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             bool isAdmin = IsAdmin(email);
 
-            if (!IsAuthorizedEmail(email,students,isAdmin))
+            if (!IsAuthorizedEmail(email, students, isAdmin))
             {
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "User not authorized", origin);
             }
@@ -359,7 +360,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             var tokenResponse = await http.PostAsync("https://www.linkedin.com/oauth/v2/accessToken",
                                 new FormUrlEncodedContent(tokenRequestParams));
 
-            if(!tokenResponse.IsSuccessStatusCode)
+            if (!tokenResponse.IsSuccessStatusCode)
             {
                 var unauth = req.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
                 await unauth.WriteStringAsync("Invalid LinkedIn authorization code");
@@ -370,7 +371,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             dynamic? tokenData = JsonConvert.DeserializeObject(tokenBody);
             string? accessToken = tokenData?.access_token;
 
-            if(string.IsNullOrWhiteSpace(accessToken))
+            if (string.IsNullOrWhiteSpace(accessToken))
             {
                 var unauth = req.CreateResponse(System.Net.HttpStatusCode.Unauthorized);
                 await unauth.WriteStringAsync("Invalid LinkedIn authorization code");
@@ -399,7 +400,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             bool isAdmin = IsAdmin(email);
 
-            if (!IsAuthorizedEmail(email,students,isAdmin))
+            if (!IsAuthorizedEmail(email, students, isAdmin))
             {
                 var notFoundResp = req.CreateResponse(System.Net.HttpStatusCode.Forbidden);
                 if (!string.IsNullOrEmpty(origin))
@@ -460,7 +461,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             // 2. Parse Body
             var body = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<VerifyOtpRequest>(body);
-            
+
             if (data is null || string.IsNullOrWhiteSpace(data.Email) || string.IsNullOrWhiteSpace(data.Code))
             {
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.BadRequest, "Email and code are required", origin);
@@ -482,7 +483,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             var students = whitelist?.StudentEmails ?? new List<string>();
             bool isAdmin = IsAdmin(email);
 
-            if (!IsAuthorizedEmail(email,students,isAdmin))
+            if (!IsAuthorizedEmail(email, students, isAdmin))
             {
                 _logger.LogWarning("User not in whitelist after OTP validation. Email: {Email}", email);
                 return CreateErrorResponse(req, System.Net.HttpStatusCode.Forbidden, "User not found", origin);
@@ -490,7 +491,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             // 5. Cleanup & Token Generation
             _otpService.RemoveOtp(email);
-            
+
             // Note: OTP login doesn't provide names, we leave them null or use placeholders
             return await CreateLoginResponse(req, email, null, null, isAdmin, origin);
         }
@@ -506,14 +507,14 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
         private bool IsAuthorizedEmail(string email, IReadOnlyCollection<string> students, bool isAdmin)
         {
-            if(isAdmin) return true;
-            if(!IsWhitelistRequired()) return true;
+            if (isAdmin) return true;
+            if (!IsWhitelistRequired()) return true;
             return students.Contains(email, StringComparer.OrdinalIgnoreCase);
         }
 
-        private bool IsWhitelistRequired(){
-            var requirement = Environment.GetEnvironmentVariable("Authorization:RequireStudentWhiteList");
-            return !string.Equals(requirement, "false", StringComparison.OrdinalIgnoreCase);
+        private bool IsWhitelistRequired()
+        {
+            return _authorizationOptions.Value.RequireStudentWhiteList;
         }
 
         private bool IsValidEmailFormat(string email)
@@ -523,7 +524,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 var addr = new System.Net.Mail.MailAddress(email);
                 return addr.Address == email;
             }
-            catch(FormatException)
+            catch (FormatException)
             {
                 return false;
             }
@@ -575,7 +576,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             // Instead, we explicitly write to the body stream or use a small workaround.
             // For simplicity in this helper, we'll write sync or use a wrapping task in the caller.
             // BUT, strictly speaking, WriteAsJsonAsync is easiest.
-            resp.WriteAsJsonAsync(new { message }).GetAwaiter().GetResult(); 
+            resp.WriteAsJsonAsync(new { message }).GetAwaiter().GetResult();
             return resp;
         }
 
@@ -585,7 +586,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             var token = GenerateJwtToken(email, isAdmin);
             var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
-            
+
             AddCorsHeaders(response, origin);
 
             response.Headers.Add("Set-Cookie", $"token={token}; HttpOnly; SameSite=None; Secure; Path=/; Max-Age=86400");
@@ -597,7 +598,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 lastName = lastName,
                 role = isAdmin ? "Admin" : "Student"
             });
-            
+
             return response;
         }
 
@@ -612,7 +613,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             }
         }
 
-        private bool IsAllowedOrigin(string origin) 
+        private bool IsAllowedOrigin(string origin)
         {
             var allowed = _corsOptions.Value.AllowedOrigins
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

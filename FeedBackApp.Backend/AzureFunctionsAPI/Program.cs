@@ -60,6 +60,82 @@ var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
 
+builder.Configuration.AddJsonFile(
+    Path.Combine(AppContext.BaseDirectory, "tenants.json"),
+    optional: false,
+    reloadOnChange: false
+);
+
+
+// Resolve the active tenant from environment variables (e.g. Azure App Settings).
+// During local development, fall back to the frontend .env file if TENANT is not set.
+// Load the corresponding tenant configuration from tenants.json.
+// If no tenant is resolved, preserve the existing application settings.
+
+var tenant = builder.Configuration["TENANT"]?
+    .Trim()
+    .ToUpperInvariant();
+
+if (builder.Environment.IsDevelopment() &&
+    string.IsNullOrWhiteSpace(tenant))
+{
+    // Locate the backend project directory regardless of
+    // the working directory used by Azure Functions.
+    DirectoryInfo? projectDir =
+        new(builder.Environment.ContentRootPath);
+
+    while (projectDir != null &&
+        !File.Exists(Path.Combine(
+            projectDir.FullName,
+            "ApplicationEventWorkers.csproj")))
+    {
+        projectDir = projectDir.Parent;
+    }
+
+    var envPath = projectDir == null
+        ? null
+        : Path.GetFullPath(Path.Combine(
+            projectDir.FullName,
+            "..",
+            "..",
+            "FeedBackApp.Frontend",
+            ".env"));
+
+    if (File.Exists(envPath))
+    {
+        tenant = File.ReadLines(envPath)
+            .Select(line => line.Split('=', 2))
+            .Where(parts => parts.Length == 2 &&
+                parts[0].Trim() == "TENANT")
+            .Select(parts => parts[1]
+                .Split('#', 2)[0]
+                .Trim()
+                .Trim('"', '\'')
+                .ToUpperInvariant())
+            .LastOrDefault();
+
+        if (string.IsNullOrWhiteSpace(tenant))
+        {
+            tenant = "EXPLORER";
+        }
+    }
+}
+
+IConfigurationSection? tenantSection = null;
+
+if (!string.IsNullOrWhiteSpace(tenant))
+{
+    tenantSection = builder.Configuration
+        .GetSection($"Tenants:{tenant}");
+
+    if (!tenantSection.Exists())
+    {
+        throw new InvalidOperationException(
+            $"Unknown tenant: {tenant}"
+        );
+    }
+}
+
 // ─────────────────────────────────────────────────────
 // 2) JSON serializer
 // ─────────────────────────────────────────────────────
@@ -167,9 +243,17 @@ builder.Services.AddOptions<MicrosoftAuthOptions>()
     .ValidateOnStart();
 
 builder.Services.AddOptions<AuthorizationOptions>()
-    .Configure<IConfiguration>((opt, cfg) => cfg.GetSection("Authorization").Bind(opt))
-    .Validate(o => !o.UseUniversalStudentGroup || !o.RequireStudentWhiteList,
-        "Authorization: UseUniversalStudentGroup requires RequireStudentWhiteList to be false — otherwise no student could ever log in.")
+    .Configure<IConfiguration>((opt, cfg) =>
+    {
+        cfg.GetSection("Authorization").Bind(opt);
+
+        tenantSection?
+            .GetSection("Authorization")
+            .Bind(opt);
+    })
+    .Validate(o => !o.UseUniversalStudentGroup ||
+        !o.RequireStudentWhiteList,
+        "UseUniversalStudentGroup requires RequireStudentWhiteList to be false.")
     .ValidateOnStart();
 
 _ = builder.Configuration["Microsoft:ClientId"]
@@ -211,8 +295,24 @@ builder.Services.AddOptions<FrontendOptions>()
     .ValidateOnStart();
 
 builder.Services.AddOptions<InstitutionOptions>()
-    .Configure<IConfiguration>((opt, cfg) => cfg.GetSection("Institution").Bind(opt))
-    .Validate(o => !string.IsNullOrWhiteSpace(o.DisplayName), "Institution: DisplayName must be set")
+    .Configure<IConfiguration>((opt, cfg) =>
+    {
+        cfg.GetSection("Institution").Bind(opt);
+
+        tenantSection?
+            .GetSection("Institution")
+            .Bind(opt);
+    })
+    .Validate(o => !string.IsNullOrWhiteSpace(o.DisplayName),
+        "Institution: DisplayName must be set")
+    .Validate(o => !o.IsInstitutionEvaluation ||
+        !string.IsNullOrWhiteSpace(o.EvaluationAspect),
+        "EvaluationAspect must be set for institution evaluations")
+    .Validate(o => !o.IsInstitutionEvaluation ||
+        (System.Net.Mail.MailAddress.TryCreate(
+            o.TechnicalEmail, out var address) &&
+            address.Address == o.TechnicalEmail),
+        "A valid TechnicalEmail is required for institution evaluations")
     .ValidateOnStart();
 
 builder.Services.AddOptions<CorsOptions>()

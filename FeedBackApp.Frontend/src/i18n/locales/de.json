@@ -93,6 +93,8 @@
   },
   "feedback": {
     "title": "Feedback zur Lehre",
+    "institutionLabel": "Bewertete Institution",
+    "evaluationAspectLabel": "Bewertungsaspekt",
     "subjectLabel": "Fach",
     "subjectPlaceholder": "Fach auswählen",
     "teacherLabel": "Lehrperson",
@@ -235,7 +237,8 @@
     "missingParentQuestion": "Die Spalte parentQuestion ist für die gefilterte Dropdown-Frage erforderlich: „{{question}}“.",
     "invalidAllowOther": "Bei Frage „{{question}}“ ist allowOther nur für DropDown oder FilteredDropDown zulässig.",
     "invalidParentQuestion": "Die übergeordnete Frage der gefilterten Dropdown-Frage „{{question}}“ ist keine vorhandene Dropdown-Frage.",
-    "childMustAllowOther": "Frage „{{parent}}“ erlaubt eine eigene Antwort. Daher muss auch die FilteredDropDown-Frage „{{child}}“ allowOther=true verwenden."
+    "childMustAllowOther": "Frage „{{parent}}“ erlaubt eine eigene Antwort. Daher muss auch die FilteredDropDown-Frage „{{child}}“ allowOther=true verwenden.",
+    "missingQuestionnaireTemplate": "Das Arbeitsblatt questionnaireTemplate ist erforderlich."
   },
   "common": {
     "returnHome": "Zurück zur Startseite",

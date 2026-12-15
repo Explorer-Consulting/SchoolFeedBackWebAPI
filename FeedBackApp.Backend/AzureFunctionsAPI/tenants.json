@@ -1,0 +1,34 @@
+{
+  "Tenants": {
+    "GIMI": {
+      "Institution": {
+        "DisplayName": "Tamási Áron Gimnázium",
+        "IsInstitutionEvaluation": false,
+        "EvaluationAspect": ""
+      },
+      "Authorization": {
+        "RequireStudentWhiteList": true,
+        "UseUniversalStudentGroup": false
+      }
+    },
+    "UBB": {
+      "Institution": {
+        "DisplayName": "Babeș-Bolyai Tudományegyetem",
+        "IsInstitutionEvaluation": true,
+        "EvaluationAspect": "Munkaerőpiaci elhelyezkedés",
+        "TechnicalEmail": "ubb@feedback.example"
+      },
+      "Authorization": {
+        "RequireStudentWhiteList": false,
+        "UseUniversalStudentGroup": true
+      }
+    },
+    "EXPLORER": {
+      "Institution": {
+        "DisplayName": "Explorer Consulting",
+        "IsInstitutionEvaluation": false,
+        "EvaluationAspect": ""
+      }
+    }
+  }
+}

@@ -93,6 +93,8 @@
   },
   "feedback": {
     "title": "Oktatási visszajelzés",
+    "institutionLabel": "Értékelt intézmény",
+    "evaluationAspectLabel": "Értékelési szempont",
     "subjectLabel": "Tantárgy",
     "subjectPlaceholder": "Válassz tantárgyat",
     "teacherLabel": "Oktató",
@@ -235,7 +237,8 @@
     "missingParentQuestion": "A szűrt dropdown kérdésnél kötelező a parentQuestion oszlop: „{{question}}”.",
     "invalidAllowOther": "A(z) „{{question}}” kérdésnél az allowOther csak DropDown vagy FilteredDropDown típushoz adható meg.",
     "invalidParentQuestion": "A(z) „{{question}}” szűrt dropdown szülője nem létező dropdown kérdés.",
-    "childMustAllowOther": "A(z) „{{parent}}” kérdés engedi az egyéb választ, ezért a(z) „{{child}}” FilteredDropDown kérdésnél is allowOther=true szükséges."
+    "childMustAllowOther": "A(z) „{{parent}}” kérdés engedi az egyéb választ, ezért a(z) „{{child}}” FilteredDropDown kérdésnél is allowOther=true szükséges.",
+    "missingQuestionnaireTemplate": "A questionnaireTemplate munkalap megadása kötelező."
   },
   "common": {
     "returnHome": "Vissza a kezdőlapra",

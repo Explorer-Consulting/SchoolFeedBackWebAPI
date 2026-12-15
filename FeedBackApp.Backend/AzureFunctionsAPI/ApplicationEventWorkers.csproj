@@ -42,4 +42,10 @@
     <ProjectReference Include="..\FeedBackApp.Backend.Infrastructure\FeedBackApp.Backend.Infrastructure.csproj" />
     <ProjectReference Include="..\FeedBackApp.Core\FeedBackApp.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="tenants.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
 </Project>

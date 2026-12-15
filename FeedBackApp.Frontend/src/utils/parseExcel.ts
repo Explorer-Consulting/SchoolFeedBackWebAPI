@@ -19,10 +19,9 @@ function parseDropDownItems(
   const text = String(cell ?? "").trim();
 
   if (!text) {
-    throw new ExcelValidationError(
-      "excelErrors.noDropdownOptions",
-      { question },
-    );
+    throw new ExcelValidationError("excelErrors.noDropdownOptions", {
+      question,
+    });
   }
 
   const items = text.split(";").map((entry): DropDownItem => {
@@ -32,10 +31,10 @@ function parseDropDownItems(
     if (requireParent) {
       const colonIndex = entry.indexOf(":");
       if (colonIndex === -1) {
-        throw new ExcelValidationError(
-          "excelErrors.invalidFilteredItem",
-          { entry, question },
-        );
+        throw new ExcelValidationError("excelErrors.invalidFilteredItem", {
+          entry,
+          question,
+        });
       }
       parentId = entry.slice(0, colonIndex).trim();
       rest = entry.slice(colonIndex + 1);
@@ -44,20 +43,19 @@ function parseDropDownItems(
     const separatorIndex = rest.indexOf("=");
 
     if (separatorIndex === -1) {
-      throw new ExcelValidationError(
-        "excelErrors.invalidDropdownItem",
-        { entry, question },
-      );
+      throw new ExcelValidationError("excelErrors.invalidDropdownItem", {
+        entry,
+        question,
+      });
     }
 
     const id = rest.slice(0, separatorIndex).trim();
     const label = rest.slice(separatorIndex + 1).trim();
 
     if (!id || !label) {
-      throw new ExcelValidationError(
-        "excelErrors.missingItemFields",
-        { question },
-      );
+      throw new ExcelValidationError("excelErrors.missingItemFields", {
+        question,
+      });
     }
 
     return parentId ? { id, label, parentId } : { id, label };
@@ -66,10 +64,7 @@ function parseDropDownItems(
   const uniqueIds = new Set(items.map((item) => item.id));
 
   if (uniqueIds.size !== items.length) {
-    throw new ExcelValidationError(
-      "excelErrors.duplicateItemId",
-      { question },
-    );
+    throw new ExcelValidationError("excelErrors.duplicateItemId", { question });
   }
 
   return items;
@@ -108,6 +103,13 @@ export function parseExcel(
 
         // --- questionnaireTemplate
         const templateSheet = workbook.Sheets["questionnaireTemplate"];
+
+        if (!templateSheet) {
+          throw new ExcelValidationError(
+            "excelErrors.missingQuestionnaireTemplate",
+          );
+        }
+
         const rawTemplate = XLSX.utils.sheet_to_json<any>(templateSheet);
 
         const questionnaireTemplate = rawTemplate.map((row) => {
@@ -131,10 +133,9 @@ export function parseExcel(
               maxSelections < 1 ||
               maxSelections > (answerOptions?.length ?? 0))
           ) {
-            throw new ExcelValidationError(
-              "excelErrors.invalidMaxSelections",
-              { question: String(row.question ?? "") },
-            );
+            throw new ExcelValidationError("excelErrors.invalidMaxSelections", {
+              question: String(row.question ?? ""),
+            });
           }
 
           // dropDownItems
@@ -165,10 +166,9 @@ export function parseExcel(
           const allowOther = rawAllowOther === "true" || rawAllowOther === "1";
 
           if (allowOther && !isDropDown && !isFilteredDropDown) {
-            throw new ExcelValidationError(
-              "excelErrors.invalidAllowOther",
-              { question: String(row.question ?? "") },
-            );
+            throw new ExcelValidationError("excelErrors.invalidAllowOther", {
+              question: String(row.question ?? ""),
+            });
           }
 
           // dependency
@@ -219,19 +219,18 @@ export function parseExcel(
           }
 
           if (parent.allowOther && !child.allowOther) {
-            throw new ExcelValidationError(
-              "excelErrors.childMustAllowOther",
-              {
-                parent: String(parent.question ?? ""),
-                child: String(child.question ?? ""),
-              },
-            );
+            throw new ExcelValidationError("excelErrors.childMustAllowOther", {
+              parent: String(parent.question ?? ""),
+              child: String(child.question ?? ""),
+            });
           }
         });
 
         // --- teachers
         const teachersSheet = workbook.Sheets["teachers"];
-        const rawTeachers = XLSX.utils.sheet_to_json<any>(teachersSheet);
+        const rawTeachers = teachersSheet
+          ? XLSX.utils.sheet_to_json<any>(teachersSheet)
+          : [];
         const teachers = rawTeachers.map((row) => ({
           email: row.email,
           name: row.name,
@@ -239,8 +238,9 @@ export function parseExcel(
 
         // --- questionnaireCreationParams
         const qcpSheet = workbook.Sheets["questionnaireCreationParams"];
-        const rawQCP = XLSX.utils.sheet_to_json<any[]>(qcpSheet, { header: 1 }); // minden sor tömbként
-
+        const rawQCP = qcpSheet
+          ? XLSX.utils.sheet_to_json<any[]>(qcpSheet, { header: 1 })
+          : [];
         const questionnaireCreationParams = rawQCP
           .slice(1)
           .filter((row) => {

@@ -33,6 +33,12 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
             var surveyId = surveyGuid.ToString("D");
             var templateDocId = fullTemplateId;
 
+            var isInstitutionEvaluation = await _context.Surveys
+                .AsNoTracking()
+                .Where(s => s.Id == surveyGuid)
+                .Select(s => s.IsInstitutionEvaluation)
+                .SingleAsync();
+
             #region FIXING RESULT QUERIES
             var questionnaires = await _context.Questionnaires
                 .AsNoTracking()
@@ -68,7 +74,7 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
             #endregion
             // 3) Generálás + feltöltés
 
-            await foreach (var document in EvaluationReportCompiler.CompileReports(answerCollection, questions, surveyId, requireValidation, _institutionOptions.Value.DisplayName))
+            await foreach (var document in EvaluationReportCompiler.CompileReports(answerCollection, questions, surveyId, requireValidation, _institutionOptions.Value.DisplayName, isInstitutionEvaluation))
 
             {
                 var fileName = $"{surveyId}_{document.Metadata.FileName}";

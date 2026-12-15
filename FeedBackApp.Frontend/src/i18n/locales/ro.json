@@ -93,6 +93,8 @@
   },
   "feedback": {
     "title": "Feedback educațional",
+    "institutionLabel": "Instituția evaluată",
+    "evaluationAspectLabel": "Aspectul evaluat",
     "subjectLabel": "Disciplină",
     "subjectPlaceholder": "Selectați o disciplină",
     "teacherLabel": "Cadru didactic",
@@ -235,7 +237,8 @@
     "missingParentQuestion": "Coloana parentQuestion este obligatorie pentru întrebarea dropdown filtrată: „{{question}}”.",
     "invalidAllowOther": "La întrebarea „{{question}}”, allowOther poate fi utilizat doar pentru tipurile DropDown sau FilteredDropDown.",
     "invalidParentQuestion": "Întrebarea părinte a întrebării dropdown filtrate „{{question}}” nu este o întrebare dropdown existentă.",
-    "childMustAllowOther": "Întrebarea „{{parent}}” permite un răspuns alternativ, de aceea întrebarea FilteredDropDown „{{child}}” trebuie să aibă allowOther=true."
+    "childMustAllowOther": "Întrebarea „{{parent}}” permite un răspuns alternativ, de aceea întrebarea FilteredDropDown „{{child}}” trebuie să aibă allowOther=true.",
+    "missingQuestionnaireTemplate": "Foaia de calcul questionnaireTemplate este obligatorie."
   },
   "common": {
     "returnHome": "Înapoi la pagina principală",

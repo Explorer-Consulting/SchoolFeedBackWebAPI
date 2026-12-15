@@ -11,5 +11,8 @@ namespace Application.DTOs.Survey
         public string Title { get; set; } = string.Empty;
         [JsonProperty("endDate")]
         public DateTime endDate { get; set; }
+
+        [JsonProperty("isInstitutionEvaluation")]
+        public bool IsInstitutionEvaluation { get; set; }
     }
 }
