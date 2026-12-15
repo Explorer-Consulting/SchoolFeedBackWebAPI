@@ -16,6 +16,7 @@ type FeedbackFormDynamicProps = {
     subjects: string[];
     teachersBySubject: Record<string, string[]>;
     evaluations: Evaluation[];
+    isInstitutionEvaluation: boolean;
     onAfterChange: () => void;
 }
 
@@ -23,6 +24,7 @@ export function FeedbackFormDynamic({
     subjects,
     teachersBySubject,
     evaluations,
+    isInstitutionEvaluation,
     onAfterChange }: FeedbackFormDynamicProps) {
     const { t } = useTranslation();
 
@@ -214,35 +216,59 @@ export function FeedbackFormDynamic({
                     <CardTitle>{t("feedback.title")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <section className="grid gap-4 md:grid-cols-3">
-                        <div className="space-y-2">
-                            <Label htmlFor="subject">{t("feedback.subjectLabel")}</Label>
-                            <Select value={subject ?? ""} onValueChange={onSubjectChange}>
-                                <SelectTrigger id="subject">
-                                    <SelectValue placeholder={t("feedback.subjectPlaceholder")} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {subjects.map((s) => (
-                                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
+                    {isInstitutionEvaluation ? (
+                        <dl className="grid gap-6 md:grid-cols-2">
+                            <div className="space-y-1">
+                                <dt className="text-sm text-muted-foreground">
+                                    {t("feedback.institutionLabel")}
+                                </dt>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="teacher">{t("feedback.teacherLabel")}</Label>
-                            <Select value={teacher ?? ""} onValueChange={setTeacher} disabled={!subject}>
-                                <SelectTrigger id="teacher">
-                                    <SelectValue placeholder={t("feedback.teacherPlaceholder")} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {teachersForSubject.map((teacherName) => (
-                                        <SelectItem key={teacherName} value={teacherName}>{teacherName}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </section>
+                                <dd className="text-base font-medium">
+                                    {currentEvaluation?.teacher}
+                                </dd>
+                            </div>
+
+                            <div className="space-y-1">
+                                <dt className="text-sm text-muted-foreground">
+                                    {t("feedback.evaluationAspectLabel")}
+                                </dt>
+
+                                <dd className="text-base font-medium">
+                                    {currentEvaluation?.subject}
+                                </dd>
+                            </div>
+                        </dl>
+                    ) : (
+                        <section className="grid gap-4 md:grid-cols-3">
+                            <div className="space-y-2">
+                                <Label htmlFor="subject">{t("feedback.subjectLabel")}</Label>
+                                <Select value={subject ?? ""} onValueChange={onSubjectChange}>
+                                    <SelectTrigger id="subject">
+                                        <SelectValue placeholder={t("feedback.subjectPlaceholder")} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {subjects.map((s) => (
+                                            <SelectItem key={s} value={s}>{s}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="teacher">{t("feedback.teacherLabel")}</Label>
+                                <Select value={teacher ?? ""} onValueChange={setTeacher} disabled={!subject}>
+                                    <SelectTrigger id="teacher">
+                                        <SelectValue placeholder={t("feedback.teacherPlaceholder")} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {teachersForSubject.map((teacherName) => (
+                                            <SelectItem key={teacherName} value={teacherName}>{teacherName}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </section>
+                    )}
                 </CardContent>
             </Card>
 

@@ -93,6 +93,8 @@
   },
   "feedback": {
     "title": "Educational Feedback",
+    "institutionLabel": "Evaluated institution",
+    "evaluationAspectLabel": "Evaluation aspect",
     "subjectLabel": "Subject",
     "subjectPlaceholder": "Select a subject",
     "teacherLabel": "Teacher",
@@ -235,7 +237,8 @@
     "missingParentQuestion": "The parentQuestion column is required for the filtered dropdown question: '{{question}}'.",
     "invalidAllowOther": "In question '{{question}}', allowOther is only valid for DropDown or FilteredDropDown.",
     "invalidParentQuestion": "The parent of filtered dropdown question '{{question}}' is not an existing dropdown question.",
-    "childMustAllowOther": "Question '{{parent}}' allows a custom answer, so FilteredDropDown question '{{child}}' must also have allowOther=true."
+    "childMustAllowOther": "Question '{{parent}}' allows a custom answer, so FilteredDropDown question '{{child}}' must also have allowOther=true.",
+    "missingQuestionnaireTemplate": "The questionnaireTemplate worksheet is required."
   },
   "common": {
     "returnHome": "Return to Home",

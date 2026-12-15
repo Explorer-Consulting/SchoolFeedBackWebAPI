@@ -38,6 +38,13 @@ export default function StudentDashboard() {
   const [validationToken, setValidationToken] = useState<string | null>(null);
   const requireValidation = import.meta.env.VITE_REQUIRE_VALIDATION === "true";
 
+  const selectedSurvey = querySurveys?.find(
+    (survey) => survey.id === selectedSurveyId,
+  );
+
+  const isInstitutionEvaluation =
+    selectedSurvey?.isInstitutionEvaluation ?? false;
+
   useEffect(() => {
     if (!questionnaires) return;
     const ctx = toStudentContext(questionnaires);
@@ -47,6 +54,19 @@ export default function StudentDashboard() {
   useEffect(() => {
     refetchSurveys();
   }, [refetchSurveys]);
+
+  // Automatically select the only available institution survey.
+  useEffect(() => {
+    if (!querySurveys || querySurveys.length !== 1) {
+      return;
+    }
+
+    const survey = querySurveys[0];
+
+    if (survey.isInstitutionEvaluation && selectedSurveyId !== survey.id) {
+      setSelectedSurveyId(survey.id);
+    }
+  }, [querySurveys, selectedSurveyId, setSelectedSurveyId]);
 
   const prevUnansweredRef = useRef<number | null>(null);
   const prevSurveyIdRef = useRef<string | null>(null);
@@ -173,6 +193,7 @@ export default function StudentDashboard() {
             <CardHeader>
               <CardTitle>{t("student.noSurveySelectedTitle")}</CardTitle>
             </CardHeader>
+
             <CardContent className="text-muted-foreground py-4">
               {t("student.noSurveySelectedText")}
             </CardContent>
@@ -192,19 +213,23 @@ export default function StudentDashboard() {
           </p>
         ) : context.subjects.length > 0 ? (
           <>
-            <Card>
-              <CardContent className="py-4 text-muted-foreground">
-                <p className="text-sm sm:text-base">
-                  {t("student.unansweredCount", {
-                    count: getUnansweredCount(context),
-                  })}
-                </p>
-              </CardContent>
-            </Card>
+            {!isInstitutionEvaluation && (
+              <Card>
+                <CardContent className="py-4 text-muted-foreground">
+                  <p className="text-sm sm:text-base">
+                    {t("student.unansweredCount", {
+                      count: getUnansweredCount(context),
+                    })}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
             <FeedbackFormDynamic
               subjects={context.subjects}
               teachersBySubject={context.teachersBySubject}
               evaluations={context.evaluations}
+              isInstitutionEvaluation={isInstitutionEvaluation}
               onAfterChange={() => {
                 refetchQuestionnaires();
               }}

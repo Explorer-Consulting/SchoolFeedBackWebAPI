@@ -254,12 +254,14 @@ namespace Application.Extensions.QuestionnaireExtensions
         /// </summary>
         /// <param name="model">Domain survey metadata.</param>
         /// <returns><see cref="GetSurveyMetadataDTO"/> containing key fields.</returns>
-        public static GetSurveyMetadataDTO ToGetDto(this SurveyMetadata model) =>
+        public static GetSurveyMetadataDTO ToGetDto(
+            this SurveyMetadata model) =>
             new()
             {
                 Id = model.Id,
                 Title = model.Title,
                 endDate = model.EndDate,
+                IsInstitutionEvaluation = model.IsInstitutionEvaluation
             };
 
         /// <summary>

@@ -14,10 +14,12 @@ public static class EmailCompilationHelper
     /// </summary>
     public static CoreEmail CreateTeacherEmail(SurveyMetadata metadata, Guid surveyId)
     {
-        var teachers = metadata.Teachers
-            .Where(t => !string.IsNullOrWhiteSpace(t.Email))
-            .Select(t => t.Email!)
-            .ToList();
+        var teachers = metadata.IsInstitutionEvaluation
+            ? new List<string>()
+            : metadata.Teachers
+                .Where(t => !string.IsNullOrWhiteSpace(t.Email))
+                .Select(t => t.Email!)
+                .ToList();
 
         var email = new CoreEmail
         {

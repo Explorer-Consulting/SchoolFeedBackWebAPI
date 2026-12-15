@@ -40,6 +40,7 @@ export type Survey = {
     id: string
     title: string
     endDate: string
+    isInstitutionEvaluation: boolean
 }
 
 export type EvaluationResponses = Record<QuestionID, string | string[]>;

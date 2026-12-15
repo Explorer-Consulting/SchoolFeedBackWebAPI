@@ -9,6 +9,7 @@ using FeedBackApp.Core.Repositories;
 using FluentValidation;
 using Microsoft.Extensions.Options;
 using FeedBackApp.Core.Model.Enum;
+using FeedBackApp.Core.Model;
 
 namespace Application.Services
 {
@@ -40,6 +41,7 @@ namespace Application.Services
         private readonly IValidator<CreateSurveyMetadataDTO> _createValidator;
         private readonly IWhitelistRepository _whitelistRepository;
         private readonly IOptions<AuthorizationOptions> _authorizationOptions;
+        private readonly IOptions<InstitutionOptions> _institutionOptions;
 
         /// <summary>
         /// Constructs the questionnaire service with repositories and validators.
@@ -54,14 +56,48 @@ namespace Application.Services
             IEvaluationRepository evaluationRepository,
             IValidator<CreateSurveyMetadataDTO> createValidator,
             IWhitelistRepository whitelistRepository,
-            IOptions<AuthorizationOptions> authorizationOptions)
+            IOptions<AuthorizationOptions> authorizationOptions,
+            IOptions<InstitutionOptions> institutionOptions)
         {
             _questionnaireRepository = questionnaireRepository;
             _evaluationRepository = evaluationRepository;
             _createValidator = createValidator;
             _whitelistRepository = whitelistRepository;
             _authorizationOptions = authorizationOptions;
+            _institutionOptions = institutionOptions;
         }
+
+        /// <summary>
+        /// Automatically assigns the institution and evaluation aspect
+        /// for institution-based surveys.
+        /// </summary>
+        private void ConfigureInstitutionEvaluation(
+            CreateSurveyMetadataDTO dto)
+        {
+            var institution = _institutionOptions.Value;
+
+            dto.Teachers = new List<MetaTeacherDTO>
+            {
+                new MetaTeacherDTO
+                {
+                    Email = institution.TechnicalEmail,
+                    Name = institution.DisplayName
+                }
+            };
+
+            dto.CreationParams = new List<QuestionnaireCreationParamDTO>
+            {
+                new QuestionnaireCreationParamDTO
+                {
+                    TeacherEmail = institution.TechnicalEmail,
+                    SubjectName = institution.EvaluationAspect,
+                    StudentSetIds = dto.StudentSets
+                        .Select(set => set.SetId)
+                        .ToList()
+                }
+            };
+        }
+
 
         /// <summary>
         /// Validates, compiles and persists a new survey with its metadata and questionnaires.
@@ -86,22 +122,37 @@ namespace Application.Services
             dto.StartDate = SurveyTime.NormalizeStart(dto.StartDate);
             dto.EndDate = SurveyTime.NormalizeEnd(dto.EndDate);
 
-            if (_authorizationOptions.Value.UseUniversalStudentGroup && !_authorizationOptions.Value.RequireStudentWhiteList)
+            var useUniversalGroup =
+                _authorizationOptions.Value.UseUniversalStudentGroup &&
+                !_authorizationOptions.Value.RequireStudentWhiteList;
+
+            if (useUniversalGroup)
             {
                 dto.StudentSets = new List<StudentSetDTO>
                 {
                     new StudentSetDTO
-                    { 
+                    {
                         SetId = AuthorizationOptions.UniversalStudentSetId,
                         StudentEmails = new List<string>()
                     }
                 };
+            }
 
-                foreach(var param in dto.CreationParams)
+            if (_institutionOptions.Value.IsInstitutionEvaluation)
+            {
+                ConfigureInstitutionEvaluation(dto);
+            }
+            else if (useUniversalGroup)
+            {
+                foreach (var param in dto.CreationParams)
                 {
-                    param.StudentSetIds = new List<string> { AuthorizationOptions.UniversalStudentSetId };
+                    param.StudentSetIds = new List<string>
+                    {
+                        AuthorizationOptions.UniversalStudentSetId
+                    };
                 }
             }
+            
 
             var validationResult = await _createValidator.ValidateAsync(dto);
             if (!validationResult.IsValid)
@@ -112,6 +163,8 @@ namespace Application.Services
 
             var metadata = dto.ToModel();
             metadata.CreatedByEmail = createdByEmail;
+            metadata.IsInstitutionEvaluation =
+                _institutionOptions.Value.IsInstitutionEvaluation;
 
             // Maintain whitelist with all student emails involved in the survey
             if (_authorizationOptions.Value.RequireStudentWhiteList)
@@ -377,7 +430,7 @@ namespace Application.Services
                     return new ValidationResponseDTO(false, "Questionnaire not found.");
                 }
 
-                foreach(var questionnaire in questionnaires)
+                foreach (var questionnaire in questionnaires)
                 {
                     questionnaire.IsValidate = true;
                     await _questionnaireRepository.UpdateQuestionnaireAsync(questionnaire);
@@ -388,7 +441,7 @@ namespace Application.Services
             catch (Exception ex)
             {
                 return new ValidationResponseDTO(false, $"Error validating questionnaire: {ex.Message}");
-        }
+            }
         }
 
         /// <summary>

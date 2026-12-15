@@ -307,42 +307,46 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
             ImmutableArray<QuestionTemplate> rawQuestions,
             string surveyId,
             bool requireValidation,
-            string institutionName)
+            string institutionName,
+            bool isInstitutionEvaluation)
         {
             ArgumentException.ThrowIfNullOrEmpty(surveyId);
 
             // 1) Teacher-specific PDFs
-            foreach (var entry in rawData)
+            if (!isInstitutionEvaluation)
             {
-                var teacher = entry.Key;
-                var answers = entry.Value;
-
-                // select only validated submissions
-                var validatedAnswers = answers
-                    .SelectMany(submission => submission.QuestionnaireResults
-                        .Where(answer => !requireValidation || submission.IsValidate))
-                    .ToImmutableArray();
-
-                var idx = BuildAnswersIndex(validatedAnswers);
-
-                var safeTeacher = San(teacher.EmailAddress);
-                var safeSubject = San(teacher.SubjectName);
-
-                string fileName = $"{safeTeacher}_{safeSubject}_report.pdf";
-
-                var metadata = new ReportMetadata
+                foreach (var entry in rawData)
                 {
-                    MimeType = "application/pdf",
-                    FileName = fileName,
-                    Author = "Explorer Consulting",
-                    InstitutionName = institutionName,
-                    BLOB_URI = string.Empty
-                };
+                    var teacher = entry.Key;
+                    var answers = entry.Value;
 
-                var doc = new TeacherPDFReportDocument(metadata, teacher);
-                var compiled = CompileQuestions(doc, rawQuestions, idx, evaluate: true);
-                await compiled.RenderDocument();
-                yield return compiled;
+                    // select only validated submissions
+                    var validatedAnswers = answers
+                        .SelectMany(submission => submission.QuestionnaireResults
+                            .Where(answer => !requireValidation || submission.IsValidate))
+                        .ToImmutableArray();
+
+                    var idx = BuildAnswersIndex(validatedAnswers);
+
+                    var safeTeacher = San(teacher.EmailAddress);
+                    var safeSubject = San(teacher.SubjectName);
+
+                    string fileName = $"{safeTeacher}_{safeSubject}_report.pdf";
+
+                    var metadata = new ReportMetadata
+                    {
+                        MimeType = "application/pdf",
+                        FileName = fileName,
+                        Author = "Explorer Consulting",
+                        InstitutionName = institutionName,
+                        BLOB_URI = string.Empty
+                    };
+
+                    var doc = new TeacherPDFReportDocument(metadata, teacher);
+                    var compiled = CompileQuestions(doc, rawQuestions, idx, evaluate: true);
+                    await compiled.RenderDocument();
+                    yield return compiled;
+                }
             }
 
             // 2/a) Global PDF

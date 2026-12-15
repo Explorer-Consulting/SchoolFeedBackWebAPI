@@ -21,6 +21,13 @@ A school feedback system built with .NET Azure Functions backend and React TypeS
 ### Questionnaire Creation via Excel Upload
 Upload structured Excel files containing questions with types, categories, answer options, conditional dependencies, student groups, teacher assignments, and survey dates.
 
+#### Tenant-specific Excel requirements
+
+- **GIMI** — Requires question templates, teachers, questionnaire creation parameters and student groups.
+- **UBB** — Only the `questionnaireTemplate` worksheet is required.
+  The institution and evaluation aspect are automatically assigned based on the tenant configuration.
+  Students join through self-opt-in.
+
 
 #### Optional selection limit for multiple-choice questions
 
@@ -177,6 +184,17 @@ Navigate to `FeedBackApp.Backend/AzureFunctionsAPI/` and create a `local.setting
 }
 ```
 
+#### Tenant Configuration
+
+Tenant-specific settings are defined in `FeedBackApp.Backend/AzureFunctionsAPI/tenants.json`.
+
+- During local development, set `TENANT=UBB` or `TENANT=GIMI` in `FeedBackApp.Frontend/.env`.
+- In Azure, configure the `TENANT` application setting on the corresponding Function App.
+
+Tenant-specific settings override the corresponding application settings.
+If no tenant is resolved, the existing backend configuration is preserved.
+
+
 #### 2. Configure Authorization
 
 - **Admin access** — add your email address to the admin list, so you get full admin access:
@@ -194,15 +212,13 @@ Navigate to `FeedBackApp.Backend/AzureFunctionsAPI/` and create a `local.setting
   - `true` (default) — only emails that appear in an uploaded Excel's student sets (or an admin email) can log in.
   - `false` — the whitelist check is skipped at login; any authenticated email is treated as a student. Use this for tenants that rely on self-opt-in instead of pre-uploaded student lists.
 
-  Set the matching `Authorization__RequireStudentWhiteList` environment variable in Azure App Settings as well — this value is **not** derived automatically, it must be set explicitly per environment/tenant.
+These settings can also be configured per tenant in `tenants.json`.
 
 - **Universal student group** — `Authorization:UseUniversalStudentGroup` is for tenants that have no pre-uploaded student list at all (e.g. a university deployment where every student can self opt-in to every teacher/subject — "everyone is everyone's teacher"):
   - `false` (default) — surveys only get the `StudentSet`s defined by the uploaded Excel.
   - `true` — every new survey automatically gets an additional `"everyone"` `StudentSet`, and every `CreationParam` (teacher/subject pair) is wired to it. Students then gain access purely through self-opt-in (see below) instead of being pre-listed in an Excel-defined `StudentSet`.
 
   **This requires `Authorization:RequireStudentWhiteList` to be `false`.** If both are `true` at the same time, the app fails to start with an `OptionsValidationException` ("UseUniversalStudentGroup requires RequireStudentWhiteList to be false — otherwise no student could ever log in.").
-
-  Set the matching `Authorization__UseUniversalStudentGroup` environment variable in Azure App Settings as well.
   
   - **Suggestion e-mails locally** — "Other" answers are queued on the
   `suggestion-notifications` queue and sent by `SuggestionNotificationWorker`.
