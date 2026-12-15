@@ -1,5 +1,6 @@
 ﻿using FeedBackApp.Core.Model.Enum;
 using FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.Model;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels.StatisticalEvaluationUtilityModels;
@@ -17,11 +18,13 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
     /// </para>
     /// </summary>
     /// <param name="components">The report components containing evaluated question data.</param>
+    /// <param name="texts">Static report texts (column and row labels) in the selected report language.</param>
     /// <returns>A list of sheet models, one per question type.</returns>
     internal static class ExcelSheetModelBuilder
     {
         public static IReadOnlyList<SheetModel> BuildSheetsModelsFromComponents(
-        IEnumerable<IReportComponent> components)
+        IEnumerable<IReportComponent> components,
+        ReportTexts texts)
         {
 
             // Sheet type -> blocks (Main: question + answers, Opts: options row)
@@ -56,7 +59,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                         {
                             var headerRows = new List<List<string>>
                             {
-                                new List<string> { "Kérdés", l.QuestionStatement }
+                                new List<string> { texts.ExcelQuestion, l.QuestionStatement }
                             };
 
                             var parsed = l.ValueMeanings
@@ -76,7 +79,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var optionRows = new List<List<string>>
                             {
-                                new List<string> { "Opciók:", parsed[0].Index, parsed[0].Text }
+                                new List<string> { texts.ExcelOptionsLabel, parsed[0].Index, parsed[0].Text }
                             };
 
 
@@ -87,7 +90,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var answerRows = new List<List<string>>
                             {
-                                new List<string> { "Sorszám", "Választott opciók" }
+                                new List<string> { texts.ExcelRowNumber, texts.ExcelSelectedOptions }
                             };
 
                             int j = 1;
@@ -105,12 +108,12 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                         {
                             var headerRows = new List<List<string>>
                             {
-                                new List<string> { "Kérdés", s.QuestionStatement }
+                                new List<string> { texts.ExcelQuestion, s.QuestionStatement }
                             };
 
                             var optionRows = new List<List<string>>
                             {
-                                new List<string> { "Opciók:","1", s.QuestionOptions[0] }
+                                new List<string> { texts.ExcelOptionsLabel,"1", s.QuestionOptions[0] }
                             };
 
                             for (int i = 1; i < s.QuestionOptions.Length; i++)
@@ -121,7 +124,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var answerRows = new List<List<string>>
                             {
-                                new List<string> { "Sorszám", "Választott opciók" }
+                                new List<string> { texts.ExcelRowNumber, texts.ExcelSelectedOptions }
                             };
                             int j = 1;
                             foreach (var answer in s.QuestionOptionAnswers)
@@ -139,12 +142,12 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var headerRows = new List<List<string>>
                             {
-                                new List<string> { "Kérdés", s.QuestionStatement }
+                                new List<string> { texts.ExcelQuestion, s.QuestionStatement }
                             };
 
                             var optionRows = new List<List<string>>
                             {
-                                new List<string> { "Opciók:","1", s.QuestionOptions[0] }
+                                new List<string> { texts.ExcelOptionsLabel,"1", s.QuestionOptions[0] }
                             };
 
                             for (int i = 1; i < s.QuestionOptions.Length; i++)
@@ -155,11 +158,11 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             int otherIndex = s.QuestionOptions.Length + 1;
                             int nextRow = 1;
 
-                            optionRows.Add(new List<string> { string.Empty, otherIndex.ToString(), "Egyébb" });
+                            optionRows.Add(new List<string> { string.Empty, otherIndex.ToString(), texts.ExcelOtherOption });
 
                             var answerRows = new List<List<string>>
                             {
-                                new List<string> { "Sorszám", "Választott opciók","Szöveg" }
+                                new List<string> { texts.ExcelRowNumber, texts.ExcelSelectedOptions, texts.ExcelText }
                             };
 
                             foreach (var answer in s.QuestionOptionAnswers)
@@ -183,13 +186,13 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var headerRows = new List<List<string>>
                             {
-                                new List<string> { "Kérdés", m.QuestionStatement }
+                                new List<string> { texts.ExcelQuestion, m.QuestionStatement }
                             };
 
 
                             var optionRows = new List<List<string>>
                             {
-                                new List<string> { "Opciók:", "1", m.AnswerOptions[0] }
+                                new List<string> { texts.ExcelOptionsLabel, "1", m.AnswerOptions[0] }
                             };
 
                             for (int i = 1; i < m.AnswerOptions.Length; i++)
@@ -197,7 +200,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                                 optionRows.Add(new List<string> { string.Empty, (i + 1).ToString(), m.AnswerOptions[i] });
                             }
 
-                            var matrixHeader = new List<string> { "Sorszám/Opciók" };
+                            var matrixHeader = new List<string> { texts.ExcelRowNumberPerOption };
                             for (int i = 1; i <= m.AnswerOptions.Length; i++)
                             {
                                 matrixHeader.Add(i.ToString());
@@ -232,12 +235,12 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                         {
                             var headerRows = new List<List<string>>
                             {
-                                new List<string> { "Kérdés", o.QuestionStatement }
+                                new List<string> { texts.ExcelQuestion, o.QuestionStatement }
                             };
 
                             var answerRows = new List<List<string>>
                             {
-                                new List<string> { "Sorszám", "Szöveg" }
+                                new List<string> { texts.ExcelRowNumber, texts.ExcelText }
                             };
 
                             int i = 1;
@@ -252,8 +255,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                     case NumberEvaluationData n:
                         {
-                            var headerRows = new List<List<string>> { new() { "Kérdés", n.QuestionStatement } };
-                            var answerRows = new List<List<string>> { new() { "Sorszám", "Érték" } };
+                            var headerRows = new List<List<string>> { new() { texts.ExcelQuestion, n.QuestionStatement } };
+                            var answerRows = new List<List<string>> { new() { texts.ExcelRowNumber, texts.Value } };
                             int i = 1;
                             foreach (var v in n.Answers)
                                 answerRows.Add(new() { (i++).ToString(), v.ToString(CultureInfo.InvariantCulture) });
@@ -263,8 +266,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                     case DateEvaluationData dt:
                         {
-                            var headerRows = new List<List<string>> { new() { "Kérdés", dt.QuestionStatement } };
-                            var answerRows = new List<List<string>> { new() { "Sorszám", "Dátum" } };
+                            var headerRows = new List<List<string>> { new() { texts.ExcelQuestion, dt.QuestionStatement } };
+                            var answerRows = new List<List<string>> { new() { texts.ExcelRowNumber, texts.ExcelDate } };
                             int i = 1;
                             foreach (var v in dt.Answers)
                                 answerRows.Add(new() { (i++).ToString(), v.ToString(AnswerFormats.DateFormat, CultureInfo.InvariantCulture) });
@@ -276,12 +279,12 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                         {
                             var headerRows = new List<List<string>>
                             {
-                                new() { "Kérdés", dropdown.QuestionStatement }
+                                new() { texts.ExcelQuestion, dropdown.QuestionStatement }
                             };
 
                             var optionRows = new List<List<string>>
                             {
-                                new() { "Lehetőségek", "Azonosító", "Felirat", "Válaszok száma" }
+                                new() { texts.ExcelListItems, texts.ExcelIdentifier, texts.ExcelLabel, texts.ResponseCount }
                             };
 
                             foreach (var item in dropdown.Items)
@@ -302,7 +305,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
 
                             var answerRows = new List<List<string>>
                             {
-                                new() { "Sorszám", "Választott azonosító", "Választott lehetőség" }
+                                new() { texts.ExcelRowNumber, texts.ExcelSelectedIdentifier, texts.ExcelSelectedItem }
                             };
 
                             int rowNumber = 1;
@@ -311,7 +314,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
                             {
                                 string label = labelsById.TryGetValue(answer, out var matchingLabel)
                                     ? matchingLabel
-                                    : "Ismeretlen lehetőség";
+                                    : texts.ExcelUnknownItem;
 
                                 answerRows.Add(new List<string>
                                 {

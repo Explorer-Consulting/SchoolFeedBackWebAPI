@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -27,8 +28,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
     /// <item><see cref="OpenEndedEvaluationData.Answers"/> – the list of responses (empty items should be filtered in advance).</item>
     /// </list>
     /// </remarks>
-    public sealed class OpenEndedReportComponent(OpenEndedEvaluationData dataSource)
-         : ReportComponent<OpenEndedEvaluationData>(dataSource)
+    public sealed class OpenEndedReportComponent(OpenEndedEvaluationData dataSource, ReportTexts texts)
+         : ReportComponent<OpenEndedEvaluationData>(dataSource, texts)
     {
         // --- Dimensions ---
         private const float OuterPaddingH = 28f;
@@ -80,7 +81,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                     col.Item().Text(t =>
                     {
                         t.DefaultTextStyle(x => x.FontSize(MetaSize).FontColor(MetaGrey));
-                        t.Span("Válaszok száma: ");
+                        t.Span($"{Texts.ResponseCount}: ");
                         t.Span(answers.Length.ToString()).SemiBold();
                     });
 
@@ -96,7 +97,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                             .Background(PageWhite)
                             .Border(1).BorderColor(FrameBlue)
                             .Padding(12)
-                            .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.")
+                            .Text(Texts.NoValidAnswers)
                                 .FontSize(AnswerSize).FontColor(MetaGrey);
                         return;
                     }
@@ -116,7 +117,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                     }
 
                     // 6) Anonymity note
-                    col.Item().Text("A szöveges válaszok anonim módon kerültek feldolgozásra.")
+                    col.Item().Text(Texts.AnonymityNote)
                         .FontSize(9).FontColor(MetaGrey).Italic();
                 });
         }

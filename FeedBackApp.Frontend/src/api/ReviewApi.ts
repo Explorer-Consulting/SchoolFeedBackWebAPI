@@ -63,15 +63,19 @@ export const CreateQuestionnaires = async (payload) => {
     return data;
 };
 //PerformGenerateReports
-export const PerformGenerateReports = async (questionnaireTemplateId) => {
-    console.log(questionnaireTemplateId);
-    const { data } = await apiClient.post(`/reports/${questionnaireTemplateId}`);
+// `language` selects the language of the static report texts (hu, en, ro, de).
+export const PerformGenerateReports = async (questionnaireTemplateId: string, language: string) => {
+    const { data } = await apiClient.post(`/reports/${questionnaireTemplateId}`, null, {
+        params: { language },
+    });
     return data;
 }
 //PerformSendReports
-export const PerformSendReports = async (questionnaireTemplateId) => {
-    console.log(questionnaireTemplateId);
-    const { data } = await apiClient.post(`/reports/send/${questionnaireTemplateId}`);
+// `language` selects the language of the report e-mails (hu, en, ro, de).
+export const PerformSendReports = async (questionnaireTemplateId: string, language: string) => {
+    const { data } = await apiClient.post(`/reports/send/${questionnaireTemplateId}`, null, {
+        params: { language },
+    });
     return data
 };
 //PerformQuestionnaireDeletion

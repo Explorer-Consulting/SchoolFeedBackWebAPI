@@ -5,6 +5,7 @@ using FeedBackApp.Core.Model.Enum;
 using FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentFormatMethods;
 using FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.Model.Enum;
 using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
@@ -27,8 +28,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
     /// The generated document is built in memory, and <see cref="RenderDocument"/> returns a byte array.
     /// </para>
     /// </remarks>
-    public sealed class ExcelReportDocument(ReportMetadata metadata, Recipient? recipient = null)
-        : ReportDocument(metadata, recipient)
+    public sealed class ExcelReportDocument(ReportMetadata metadata, ReportTexts texts, Recipient? recipient = null)
+        : ReportDocument(metadata, recipient, texts)
     {
         /// <summary>
         /// Builds the complete .xlsx file: workbook, stylesheet, sheets, rows, and columns.
@@ -62,21 +63,21 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
 
                 // Creating sheet models from domain components
                 var sheetModels = ExcelSheetModelBuilder.BuildSheetsModelsFromComponents(
-                   ReportComponents.OfType<IReportComponent>());
+                   ReportComponents.OfType<IReportComponent>(), Texts);
 
                 // If sheetModels is empty, we create an "Empty" sheet
                 if (!sheetModels.Any())
                 {
                     var emptyRows = new List<(List<string>, RowType)>
                     {
-                        (new List<string> { "Nincs adat" }, RowType.Header)
+                        (new List<string> { Texts.ExcelNoData }, RowType.Header)
                     };
 
                     // Create the "Empty" sheet
                     ExcelWorksheetRenderer.RenderWorksheet(
                         wbPart,
                         sheets,
-                        "Üres",
+                        Texts.ExcelEmptySheetName,
                         QuestionType.Unknown,
                         rows: emptyRows,
                         explicitSheetId: null,

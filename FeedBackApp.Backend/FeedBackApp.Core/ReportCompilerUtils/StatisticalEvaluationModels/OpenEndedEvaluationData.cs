@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 using QuestPDF.Infrastructure;
 using System.Collections.Immutable;
 
@@ -40,6 +41,6 @@ namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
         /// <summary>
         /// Creates the corresponding report component for open-ended questions.
         /// </summary>
-        public override IComponent CompileComponent() => new OpenEndedReportComponent(this);
+        public override IComponent CompileComponent(ReportTexts texts) => new OpenEndedReportComponent(this, texts);
     }
 }

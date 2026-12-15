@@ -6,6 +6,7 @@ using FeedBackApp.Core.Email;
 using FeedBackApp.Core.Email.Configuration;
 using FeedBackApp.Core.Email.Constants;
 using FeedBackApp.Core.Email.Models;
+using FeedBackApp.Core.Localization;
 using FeedBackApp.Core.Model;
 using FeedBackApp.Core.Model.Enum;
 using FeedBackApp.Core.Repositories;
@@ -150,8 +151,10 @@ public class EmailService(
     /// <summary>
     /// Compiles and queues email notifications for teachers and admins based on survey metadata.
     /// </summary>
-    public async Task CompileReportEmailsAsync(Guid surveyId)
+    public async Task CompileReportEmailsAsync(Guid surveyId, string language)
     {
+        var emailLanguage = SupportedLanguages.NormalizeOrDefault(language);
+
         var metadata = await _questionnaireRepository.GetSurveyMetadataAsync(surveyId);
         if (metadata == null)
         {
@@ -162,16 +165,16 @@ public class EmailService(
         var emailDocument = await _emailRepository.GetEmailsDocumentAsync();
         emailDocument = EmailCompilationHelper.EnsureEmailDocument(emailDocument);
 
-        AddTeacherEmails(emailDocument, metadata, surveyId);
-        AddAdminEmails(emailDocument, metadata, surveyId);
+        AddTeacherEmails(emailDocument, metadata, surveyId, emailLanguage);
+        AddAdminEmails(emailDocument, metadata, surveyId, emailLanguage);
 
         await _emailRepository.UpdateEmailsDocumentAsync(emailDocument);
-        _logger.LogInformation("Successfully compiled report emails for survey {SurveyId}", surveyId);
+        _logger.LogInformation("Successfully compiled report emails for survey {SurveyId} in {Language}", surveyId, emailLanguage);
     }
 
-    private void AddTeacherEmails(EmailsToSend emailDocument, SurveyMetadata metadata, Guid surveyId)
+    private void AddTeacherEmails(EmailsToSend emailDocument, SurveyMetadata metadata, Guid surveyId, string language)
     {
-        var teacherEmail = EmailCompilationHelper.CreateTeacherEmail(metadata, surveyId);
+        var teacherEmail = EmailCompilationHelper.CreateTeacherEmail(metadata, surveyId, language);
         if (teacherEmail.Emails.Any())
         {
             emailDocument.EmailsToSendList.Add(teacherEmail);
@@ -184,10 +187,10 @@ public class EmailService(
         }
     }
 
-    private void AddAdminEmails(EmailsToSend emailDocument, SurveyMetadata metadata, Guid surveyId)
+    private void AddAdminEmails(EmailsToSend emailDocument, SurveyMetadata metadata, Guid surveyId, string language)
     {
         var leaderEmails = _emailConfig.LeaderEmails ?? string.Empty;
-        var adminEmail = EmailCompilationHelper.CreateAdminEmail(metadata, surveyId, leaderEmails);
+        var adminEmail = EmailCompilationHelper.CreateAdminEmail(metadata, surveyId, leaderEmails, language);
         
         if (adminEmail.Emails.Any())
         {
@@ -229,9 +232,9 @@ public class EmailService(
             Role.Student => _emailContentService.CreateSurveyInvitationEmailAsync(
                 entry.Email, entry.SurveyName),
             Role.Teacher => _emailContentService.CreateReportEmailAsync(
-                entry.Email, entry.SurveyName, entry.SurveyId),
+                entry.Email, entry.SurveyName, entry.SurveyId, entry.Language),
             Role.Admin => _emailContentService.CreateAdminSummaryEmailAsync(
-                entry.Email, entry.SurveyName, entry.SurveyId),
+                entry.Email, entry.SurveyName, entry.SurveyId, entry.Language),
             _ => throw new ArgumentException($"Unsupported role for email creation: {entry.Role}", nameof(entry))
         };
     }

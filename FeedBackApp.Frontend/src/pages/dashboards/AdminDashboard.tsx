@@ -17,7 +17,7 @@ import QrCodeModal from "@/components/ui/qr-code-modal";
 import axios from "axios";
 
 export default function AdminDashboard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [startDate, setStartDate] = useState("");
   const user = useAuthStore((s) => s.user);
@@ -178,7 +178,8 @@ export default function AdminDashboard() {
       return;
     }
     const questionnaireTemplateId = `questiontemplates_${selectedQuestionnaireId}`;
-    performGenerateReports(questionnaireTemplateId, {
+    // Reports are generated in the currently selected interface language.
+    performGenerateReports({ questionnaireTemplateId, language: i18n.language }, {
       onSuccess: () => {
         toast.success(t("admin.reportsGenerated"));
         setSelectedQuestionnaireId("");
@@ -194,7 +195,8 @@ export default function AdminDashboard() {
       return;
     }
     const questionnaireTemplateId = `questiontemplates_${selectedQuestionnaireId}`;
-    performSendReports(questionnaireTemplateId, {
+    // Report e-mails are sent in the currently selected interface language.
+    performSendReports({ questionnaireTemplateId, language: i18n.language }, {
       onSuccess: () => {
         toast.success(t("admin.reportsSent"));
         setSelectedQuestionnaireId("");

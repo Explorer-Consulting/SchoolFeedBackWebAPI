@@ -1,4 +1,5 @@
 ﻿using FeedBackApp.Core.Model.Enum;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentFormatUtils
 {
@@ -8,21 +9,9 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats.ExcelDocumentForm
     internal static class QuestionTypeExtensions
     {
         /// <summary>
-        /// Gets the display name for a given question type.
+        /// Gets the display name for a given question type in the language of <paramref name="texts"/>.
         /// </summary>
-        public static string GetDisplayName(this QuestionType type) => type switch
-        {
-            QuestionType.LikertScaleOneToFive => "Likert-skála",
-            QuestionType.MultinomialSingleChoice => "Egyválasztós",
-            QuestionType.MultiNomialSingleChoiceOther => "Egyválasztós + Nyílt végű kérdés",
-            QuestionType.MultipleChoice => "Többválasztós",
-            QuestionType.OpenEnded => "Nyílt végű",
-            QuestionType.Number => "Szám",
-            QuestionType.Date => "Dátum",
-            QuestionType.DropDown => "Legördülő lista",
-            QuestionType.FilteredDropDown => "Szűrt legördülő lista",  
-            _ => "Ismeretlen"
-        };
+        public static string GetDisplayName(this QuestionType type, ReportTexts texts) => texts.QuestionTypeName(type);
 
         /// <summary>
         /// Determines whether a question type has numeric answer columns.

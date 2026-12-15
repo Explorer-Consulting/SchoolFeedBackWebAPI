@@ -1,122 +1,106 @@
+using FeedBackApp.Core.Localization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Application.Email.Templates;
 
 /// <summary>
-/// Loads email templates from configuration at application startup.
+/// Loads email templates at application startup.
 /// Templates are loaded once and cached in memory for optimal performance.
 /// </summary>
+/// <remarks>
+/// <para>
+/// The built-in templates (<see cref="DefaultEmailTemplates"/>) are always loaded first; the
+/// <c>Email:Templates</c> configuration section can override any of them:
+/// </para>
+/// <code>
+/// "Email": {
+///   "Templates": {
+///     "report-with-attachments": {
+///       "Subject": "...",               // language-independent (legacy) override → default language (hu)
+///       "Body": "...",
+///       "de": { "Subject": "...", "Body": "...", "IsHtml": true }   // override for one language
+///     }
+///   }
+/// }
+/// </code>
+/// <para>
+/// The legacy (language-independent) form only overrides the default language, because existing
+/// configurations were written in that language. Use the language sub-sections to customize the others.
+/// </para>
+/// </remarks>
 public static class EmailTemplateLoader
 {
     /// <summary>
-    /// Loads email templates from configuration.
-    /// Templates can be defined in appsettings.json or environment variables.
+    /// Loads the built-in email templates and applies the overrides from configuration.
     /// </summary>
     /// <param name="configuration">Application configuration.</param>
     /// <param name="logger">Logger for tracking template loading.</param>
-    /// <returns>Dictionary of template ID to EmailTemplate, loaded and ready to use.</returns>
-    public static IReadOnlyDictionary<string, EmailTemplate> LoadTemplates(
+    /// <returns>The template catalog, loaded and ready to use.</returns>
+    public static EmailTemplateCatalog LoadTemplates(
         IConfiguration configuration,
         ILogger logger)
     {
-        var templates = new Dictionary<string, EmailTemplate>();
+        var templates = DefaultEmailTemplates.Create()
+            .ToDictionary(t => (t.TemplateId, t.Language));
 
-        // Load templates from configuration section "Email:Templates"
         var templatesSection = configuration.GetSection("Email:Templates");
-        
+
         if (!templatesSection.Exists())
         {
-            logger.LogWarning("Email:Templates configuration section not found. Using default templates.");
-            return LoadDefaultTemplates();
+            logger.LogInformation("Email:Templates configuration section not found. Using built-in templates.");
+            return new EmailTemplateCatalog(templates.Values);
         }
 
         foreach (var templateSection in templatesSection.GetChildren())
         {
             var templateId = templateSection.Key;
-            var template = new EmailTemplate
-            {
-                TemplateId = templateId,
-                SubjectTemplate = templateSection["Subject"] ?? string.Empty,
-                BodyTemplate = templateSection["Body"] ?? string.Empty,
-                IsHtml = templateSection.GetValue<bool>("IsHtml", true)
-            };
 
-            if (string.IsNullOrWhiteSpace(template.SubjectTemplate) || string.IsNullOrWhiteSpace(template.BodyTemplate))
+            // Legacy, language-independent definition.
+            ApplyOverride(templates, templateSection, templateId, SupportedLanguages.Default, logger);
+
+            // Language-specific definitions, e.g. Email:Templates:admin-summary:de.
+            foreach (var language in SupportedLanguages.All)
             {
-                logger.LogWarning("Template '{TemplateId}' is missing Subject or Body. Skipping.", templateId);
-                continue;
+                ApplyOverride(templates, templateSection.GetSection(language), templateId, language, logger);
             }
-
-            templates[templateId] = template;
-            logger.LogInformation("Loaded email template: {TemplateId}", templateId);
         }
 
-        if (templates.Count == 0)
-        {
-            logger.LogWarning("No email templates loaded from configuration. Using default templates.");
-            return LoadDefaultTemplates();
-        }
-
-        return templates;
+        return new EmailTemplateCatalog(templates.Values);
     }
 
-    /// <summary>
-    /// Loads default templates as fallback when configuration is not available.
-    /// These are hardcoded defaults but should be replaced with configuration-based templates.
-    /// </summary>
-    private static IReadOnlyDictionary<string, EmailTemplate> LoadDefaultTemplates()
+    private static void ApplyOverride(
+        Dictionary<(string TemplateId, string Language), EmailTemplate> templates,
+        IConfigurationSection section,
+        string templateId,
+        string language,
+        ILogger logger)
     {
-        return new Dictionary<string, EmailTemplate>
+        var subject = section["Subject"];
+        var body = section["Body"];
+
+        if (string.IsNullOrWhiteSpace(subject) && string.IsNullOrWhiteSpace(body))
         {
-            {
-                "survey-invitation",
-                new EmailTemplate
-                {
-                    TemplateId = "survey-invitation",
-                    SubjectTemplate = "Kérdőív meghívó: {{SurveyName}}",
-                    BodyTemplate = @"Kedves diák,<br/><br/>
-Kérünk töltsd ki a <b>{{SurveyName}}</b> nevű kérdőívet, és adj visszajelzést a tanáraidnak.<br/><br/>
-<a href=""{{FrontendUrl}}"">Kattints ide, hogy elkezdd a kérdőívek kitöltését</a>",
-                    IsHtml = true
-                }
-            },
-            {
-                "report-with-attachments",
-                new EmailTemplate
-                {
-                    TemplateId = "report-with-attachments",
-                    SubjectTemplate = "Kérdőív eredmények: {{SurveyName}}",
-                    BodyTemplate = @"Kedves tanár,<br/><br/>
-Csatolva megtalálja a kérdőívek összesített eredményét <b>{{SurveyName}}</b>.",
-                    IsHtml = true
-                }
-            },
-            {
-                "admin-summary",
-                new EmailTemplate
-                {
-                    TemplateId = "admin-summary",
-                    SubjectTemplate = "Igazgatói összesítés: {{SurveyName}}",
-                    BodyTemplate = @"Kedves intézmény vezető,<br/><br/>
-Alább csatolotuk a <b>{{SurveyName}}</b> kérdőív összesített eredményeit.",
-                    IsHtml = true
-                }
-            },
-            {
-                "otp-authentication",
-                new EmailTemplate
-                {
-                    TemplateId = "otp-authentication",
-                    SubjectTemplate = "Bejelentkezési kód",
-                    BodyTemplate = @"Kedves felhasználó,<br/><br/>
-Az alábbi egyszer használatos kóddal tud bejelentkezni a rendszerbe:<br/><br/>
-<div style=""font-size: 24px; font-weight: bold; text-align: center; letter-spacing: 0.2em; padding: 20px; background-color: #f5f5f5; border-radius: 8px; margin: 20px 0;"">{{OtpCode}}</div><br/>
-A kód 10 percig érvényes. Ha nem ön kezdeményezte a bejelentkezést, kérjük hagyja figyelmen kívül az üzenetet.",
-                    IsHtml = true
-                }
-            }
+            return; // nothing configured for this template / language
+        }
+
+        if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(body))
+        {
+            logger.LogWarning(
+                "Template '{TemplateId}' ({Language}) is missing Subject or Body in configuration. Keeping the built-in version.",
+                templateId, language);
+            return;
+        }
+
+        templates[(templateId, language)] = new EmailTemplate
+        {
+            TemplateId = templateId,
+            Language = language,
+            SubjectTemplate = subject,
+            BodyTemplate = body,
+            IsHtml = section.GetValue("IsHtml", true)
         };
+
+        logger.LogInformation("Loaded email template from configuration: {TemplateId} ({Language})", templateId, language);
     }
 }
-

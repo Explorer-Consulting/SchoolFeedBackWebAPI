@@ -1,3 +1,5 @@
+using FeedBackApp.Core.Localization;
+
 namespace Application.Email.Templates;
 
 /// <summary>
@@ -12,12 +14,17 @@ public class EmailTemplate
     public string TemplateId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Email subject template with placeholders (e.g., "Kérdőív meghívó: {{SurveyName}}").
+    /// Language of this template version (see <see cref="SupportedLanguages"/>).
+    /// </summary>
+    public string Language { get; set; } = SupportedLanguages.Default;
+
+    /// <summary>
+    /// Email subject template with placeholders (e.g., "Questionnaire results: {{SurveyName}}").
     /// </summary>
     public string SubjectTemplate { get; set; } = string.Empty;
 
     /// <summary>
-    /// Email body template with placeholders (e.g., "Kedves diák,<br/>Kérünk töltsd ki a <b>{{SurveyName}}</b>...").
+    /// Email body template with placeholders (e.g., "Dear teacher,<br/>Please find attached ... <b>{{SurveyName}}</b>.").
     /// </summary>
     public string BodyTemplate { get; set; } = string.Empty;
 

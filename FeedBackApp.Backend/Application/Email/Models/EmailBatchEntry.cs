@@ -36,5 +36,10 @@ public class EmailBatchEntry
     /// Role of the recipient (Student, Teacher, Admin).
     /// </summary>
     public Role Role { get; set; }
+
+    /// <summary>
+    /// Language of the email (<c>null</c> = default language).
+    /// </summary>
+    public string? Language { get; set; }
 }
 

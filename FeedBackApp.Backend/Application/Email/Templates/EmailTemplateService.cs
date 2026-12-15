@@ -9,7 +9,7 @@ namespace Application.Email.Templates;
 /// </summary>
 public class EmailTemplateService : IEmailTemplateService
 {
-    private readonly IReadOnlyDictionary<string, EmailTemplate> _templates;
+    private readonly EmailTemplateCatalog _templates;
     private readonly ILogger<EmailTemplateService> _logger;
 
     /// <summary>
@@ -17,7 +17,7 @@ public class EmailTemplateService : IEmailTemplateService
     /// Templates should be loaded at application startup and passed here.
     /// </summary>
     public EmailTemplateService(
-        IReadOnlyDictionary<string, EmailTemplate> templates,
+        EmailTemplateCatalog templates,
         ILogger<EmailTemplateService> logger)
     {
         _templates = templates ?? throw new ArgumentNullException(nameof(templates));
@@ -31,12 +31,16 @@ public class EmailTemplateService : IEmailTemplateService
         string templateId,
         string recipientEmail,
         Dictionary<string, string> tokens,
-        List<EmailAttachment>? attachments = null)
+        List<EmailAttachment>? attachments = null,
+        string? language = null)
     {
-        if (!_templates.TryGetValue(templateId, out var template))
+        if (!_templates.TryGet(templateId, language, out var template))
         {
-            throw new KeyNotFoundException($"Email template '{templateId}' not found. Available templates: {string.Join(", ", _templates.Keys)}");
+            throw new KeyNotFoundException($"Email template '{templateId}' not found. Available templates: {string.Join(", ", _templates.TemplateIds)}");
         }
+
+        _logger.LogDebug("Rendering email template {TemplateId} in {Language} (requested: {RequestedLanguage})",
+            templateId, template.Language, language ?? "<none>");
 
         // Replace tokens in subject and body
         var subject = ReplaceTokens(template.SubjectTemplate, tokens);

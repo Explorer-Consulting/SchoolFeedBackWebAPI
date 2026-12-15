@@ -1,4 +1,5 @@
 ﻿using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using QuestPDF.Infrastructure;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
@@ -12,8 +13,13 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
     /// are implemented by derived classes.
     /// </para>
     /// </summary>
-    public abstract class ReportDocument(ReportMetadata metadata, Recipient? recipient)
+    public abstract class ReportDocument(ReportMetadata metadata, Recipient? recipient, ReportTexts texts)
     {
+        /// <summary>
+        /// Static report texts (headings, labels, empty-state messages) in the selected report language.
+        /// </summary>
+        public ReportTexts Texts { get; init; } = texts;
+
         /// <summary>
         /// The recipient of the document (e.g. <see cref="Teacher"/>).
         /// <para>

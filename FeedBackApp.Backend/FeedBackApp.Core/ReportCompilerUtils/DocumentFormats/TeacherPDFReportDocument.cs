@@ -1,4 +1,5 @@
 ﻿using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -27,8 +28,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
     /// <item>Call <see cref="RenderDocument"/> to generate the PDF.</item>
     /// </list>
     /// </remarks>
-    public sealed class TeacherPDFReportDocument(ReportMetadata metadata, Recipient recipient)
-        : ReportDocument(metadata, recipient), IDocument
+    public sealed class TeacherPDFReportDocument(ReportMetadata metadata, Recipient recipient, ReportTexts texts)
+        : ReportDocument(metadata, recipient, texts), IDocument
     {
         /// <summary>
         /// Composes the content of the PDF document.
@@ -51,10 +52,10 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
                         col.Spacing(4);
                         col.Item().Text(Metadata.InstitutionName)
                             .FontSize(12).Bold();
-                        col.Item().Text($"Tanár E-mail: {teacher.EmailAddress}")
+                        col.Item().Text(Texts.TeacherEmail(teacher.EmailAddress))
                             .FontSize(12).Bold();
 
-                        col.Item().Text($"Tantárgy: {teacher.SubjectName}")
+                        col.Item().Text(Texts.Subject(teacher.SubjectName))
                             .FontSize(11).FontColor(Colors.Grey.Darken2);
                     });
                 }

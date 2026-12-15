@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 using QuestPDF.Infrastructure;
 using System.Collections.Immutable;
 
@@ -26,10 +27,10 @@ namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
             Median = n % 2 == 1 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
             Minimum = sorted[0];
             Maximum = sorted[^1];
-            StandardDeviation = Math.Sqrt(sorted.Sum(x => (x - Mean) * (x - Mean)) / n); // populációs, mint a Likertnél
+            StandardDeviation = Math.Sqrt(sorted.Sum(x => (x - Mean) * (x - Mean)) / n); // population standard deviation, same as for Likert scales
             return this;
         }
 
-        public override IComponent CompileComponent() => new NumberReportComponent(this);
+        public override IComponent CompileComponent(ReportTexts texts) => new NumberReportComponent(this, texts);
     }
 }

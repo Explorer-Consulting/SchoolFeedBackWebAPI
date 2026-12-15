@@ -255,7 +255,7 @@ builder.Services.AddSingleton<FeedBackApp.Core.Email.Configuration.EmailConfigur
 
 // Email templates: Loaded at startup and cached in memory
 // Templates are loaded once and reused for all email rendering operations
-builder.Services.AddSingleton<IReadOnlyDictionary<string, Application.Email.Templates.EmailTemplate>>(sp =>
+builder.Services.AddSingleton<Application.Email.Templates.EmailTemplateCatalog>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
     var logger = sp.GetRequiredService<ILogger<Program>>();

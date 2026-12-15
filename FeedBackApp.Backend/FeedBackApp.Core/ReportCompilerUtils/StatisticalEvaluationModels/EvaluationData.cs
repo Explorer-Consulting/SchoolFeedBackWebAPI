@@ -1,4 +1,5 @@
-﻿using QuestPDF.Infrastructure;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using QuestPDF.Infrastructure;
 using System.Collections.Immutable;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
@@ -29,7 +30,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
         /// <summary>
         /// Creates the corresponding QuestPDF component (for rendering purposes).
         /// </summary>
-        public abstract IComponent CompileComponent();
+        /// <param name="texts">Static report texts in the selected report language.</param>
+        public abstract IComponent CompileComponent(ReportTexts texts);
 
         /// <summary>
         /// Calculates the mean value.  

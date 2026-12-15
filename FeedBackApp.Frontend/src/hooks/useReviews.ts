@@ -66,11 +66,13 @@ export const useReviews = (selectedSurveyId?: string) => {
     });
 
     const { mutate: performGenerateReports, isPending: isGeneratingReports } = useMutation({
-        mutationFn: (questionnaireTemplateId: string) => PerformGenerateReports(questionnaireTemplateId)
+        mutationFn: ({ questionnaireTemplateId, language }: { questionnaireTemplateId: string; language: string }) =>
+            PerformGenerateReports(questionnaireTemplateId, language)
     });
 
     const { mutate: performSendReports, isPending: isSendingReports } = useMutation({
-        mutationFn: (questionnaireTemplateId: string) => PerformSendReports(questionnaireTemplateId)
+        mutationFn: ({ questionnaireTemplateId, language }: { questionnaireTemplateId: string; language: string }) =>
+            PerformSendReports(questionnaireTemplateId, language)
     });
 
     const { mutate: deleteQuestionnaire, isPending: isDeletingQuestionnaire } = useMutation({

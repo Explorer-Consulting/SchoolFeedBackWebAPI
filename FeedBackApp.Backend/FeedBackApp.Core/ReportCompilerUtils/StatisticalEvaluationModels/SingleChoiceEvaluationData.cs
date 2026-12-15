@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels.StatisticalEvaluationUtilityModels;
 using QuestPDF.Infrastructure;
 using System.Collections.Immutable;
@@ -114,9 +115,9 @@ namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
         /// <summary>
         /// Creates the corresponding report component (for PDF export).
         /// </summary>
-        public override IComponent CompileComponent()
+        public override IComponent CompileComponent(ReportTexts texts)
         {
-            return new SingleChoiceReportComponent(this);
+            return new SingleChoiceReportComponent(this, texts);
         }
     }
 }

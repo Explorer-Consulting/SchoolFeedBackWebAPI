@@ -49,7 +49,8 @@ public class EmailContentService : IEmailContentService
     public async Task<EmailMessage> CreateReportEmailAsync(
         string recipientEmail,
         string surveyName,
-        string surveyId)
+        string surveyId,
+        string? language = null)
     {
         var teacherReports = await _reportService.DownloadTeacherFilesByIdPrefixAsync(recipientEmail, surveyId);
         _logger.LogInformation("Found {Count} teacher reports for {Email} / {SurveyId}",
@@ -69,7 +70,7 @@ public class EmailContentService : IEmailContentService
             { "SurveyName", surveyName }
         };
 
-        var message = await _templateService.RenderEmailAsync("report-with-attachments", recipientEmail, tokens, attachments);
+        var message = await _templateService.RenderEmailAsync(DefaultEmailTemplates.ReportWithAttachments, recipientEmail, tokens, attachments, language);
         return message;
     }
 
@@ -79,7 +80,8 @@ public class EmailContentService : IEmailContentService
     public async Task<EmailMessage> CreateAdminSummaryEmailAsync(
         string recipientEmail,
         string surveyName,
-        string surveyId)
+        string surveyId,
+        string? language = null)
     {
         var adminReports = await _reportService.DownloadAdminFilesByIdPrefixAsync(surveyId);
         _logger.LogInformation("Found {Count} admin reports for {SurveyId}",
@@ -99,7 +101,7 @@ public class EmailContentService : IEmailContentService
             { "SurveyName", surveyName }
         };
 
-        var message = await _templateService.RenderEmailAsync("admin-summary", recipientEmail, tokens, attachments);
+        var message = await _templateService.RenderEmailAsync(DefaultEmailTemplates.AdminSummary, recipientEmail, tokens, attachments, language);
         return message;
     }
 
