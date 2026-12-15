@@ -3,6 +3,7 @@ using FeedBackApp.Backend.Infrastructure.Persistence.BlobStorageInterface;
 using FeedBackApp.Backend.Infrastructure.Persistence.Context;
 using FeedBackApp.Core.Model;
 using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.UtilityClasses;
 using FeedBackApp.Core.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
 
         private readonly IOptions<InstitutionOptions> _institutionOptions = institutionOptions;
 
-        public async Task CompileAndStoreEvaluationReports(string fullTemplateId)
+        public async Task CompileAndStoreEvaluationReports(string fullTemplateId, string language)
         {
             const string prefix = "questiontemplates_";
             if (!fullTemplateId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
@@ -66,9 +67,11 @@ namespace FeedBackApp.Backend.Infrastructure.Persistence.Repository
             }
 
             #endregion
-            // 3) Generálás + feltöltés
+            // 3) Generate the documents and upload them
 
-            await foreach (var document in EvaluationReportCompiler.CompileReports(answerCollection, questions, surveyId, requireValidation, _institutionOptions.Value.DisplayName))
+            var texts = ReportTexts.For(language);
+
+            await foreach (var document in EvaluationReportCompiler.CompileReports(answerCollection, questions, surveyId, requireValidation, _institutionOptions.Value.DisplayName, texts))
 
             {
                 var fileName = $"{surveyId}_{document.Metadata.FileName}";

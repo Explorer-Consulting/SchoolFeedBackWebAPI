@@ -1,24 +1,24 @@
 ﻿namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels.StatisticalEvaluationUtilityModels
 {
     /// <summary>
-    /// Egyválasztós (Single Choice) kérdések típusait jelölő felsorolás.
+    /// Kinds of single choice questions.
     /// </summary>
     public enum SingleChoice
     {
         /// <summary>
-        /// Normál egyválasztós kérdés, előre definiált opciókkal.
+        /// Regular single choice question with predefined options.
         /// <para>
-        /// Példa: „Melyik órát kedvelted a legjobban?” – opciók: „Matematika”, „Fizika”, „Biológia”.
-        /// A válaszok eloszlása számszerűen és százalékosan kerül megjelenítésre.
+        /// Example: "Which class did you like the most?" – options: "Mathematics", "Physics", "Biology".
+        /// The distribution of the answers is shown as counts and percentages.
         /// </para>
         /// </summary>
         REGULAR,
 
         /// <summary>
-        /// Egyedi / szabad szöveges válaszokat engedő egyválasztós kérdés („Egyéb” típus).
+        /// Single choice question that also allows a custom free-text answer ("Other").
         /// <para>
-        /// Példa: „Melyik tantárgyat hiányolod a tantervből?” – a válaszadók saját szöveges opciót írhatnak be.
-        /// Ezek a válaszok listaként jelennek meg, statisztikai eloszlás nélkül.
+        /// Example: "Which subject do you miss from the curriculum?" – respondents may type their own option.
+        /// These answers are listed without a statistical distribution.
         /// </para>
         /// </summary>
         CUSTOM

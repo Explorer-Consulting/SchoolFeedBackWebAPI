@@ -1,7 +1,9 @@
 ﻿using FeedBackApp.Core.Model;
 using FeedBackApp.Core.Model.Enum;
 using FeedBackApp.Core.ReportCompilerUtils.DocumentFormats;
+using FeedBackApp.Core.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.UtilityClasses;
 using System.Collections.Immutable;
 
@@ -125,17 +127,21 @@ var answers = ImmutableArray.Create(
     new QuestionAnswer { QuestionId = "q5", Answer = "Délutáni foglalkozások" }
 
     );
+// report language: first command line argument (hu, en, ro, de), default: hu
+var language = SupportedLanguages.NormalizeOrDefault(args.Length > 0 ? args[0] : null);
+
 // creating metadata
 var metadata = new ReportMetadata
 {
     MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    FileName = "test_report.xlsx",
+    FileName = $"test_report_{language}.xlsx",
     Author = "Explorer Consulting",
+    InstitutionName = "Explorer Consulting",
     BLOB_URI = string.Empty
 };
 
 // creating excel report document
-var adminExcel = new ExcelReportDocument(metadata);
+var adminExcel = new ExcelReportDocument(metadata, ReportTexts.For(language));
 
 
 // calling compiler to create excel report
@@ -151,7 +157,7 @@ EvaluationReportCompiler.CreateRenderOfDocument(
 byte[] excelBytes = await renderTask;
 
 // saving the excel file
-string filePath = "test_report.xlsx";
+string filePath = metadata.FileName;
 File.WriteAllBytes(filePath, excelBytes);
 
 Console.WriteLine($"Done! New File location: {Path.GetFullPath(filePath)}");

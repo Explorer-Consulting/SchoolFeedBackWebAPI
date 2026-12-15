@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using QuestPDF.Infrastructure;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
@@ -23,13 +24,19 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
     /// <item>Implement the <see cref="Compose(IContainer)"/> method to define the component’s visual layout.</item>
     /// </list>
     /// </remarks>
-    public abstract class ReportComponent<T>(T dataSource) : IReportComponent
+    public abstract class ReportComponent<T>(T dataSource, ReportTexts texts) : IReportComponent
         where T : EvaluationData
     {
         /// <summary>
         /// The data model associated with this component (e.g. Likert-scale data, open-ended responses).
         /// </summary>
         public T DataSource { get; } = dataSource;
+
+        /// <summary>
+        /// Static report texts (labels, headings, empty-state messages) in the selected report language.
+        /// User-provided values (question texts, answer options) are taken from <see cref="DataSource"/> unchanged.
+        /// </summary>
+        protected ReportTexts Texts { get; } = texts;
 
         /// <summary>
         /// Non-generic view of <see cref="DataSource"/> used by infrastructure code.

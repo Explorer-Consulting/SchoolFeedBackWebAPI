@@ -12,7 +12,8 @@ public static class EmailCompilationHelper
     /// <summary>
     /// Creates an Email entity for teachers from survey metadata.
     /// </summary>
-    public static CoreEmail CreateTeacherEmail(SurveyMetadata metadata, Guid surveyId)
+    /// <param name="language">Language of the report emails.</param>
+    public static CoreEmail CreateTeacherEmail(SurveyMetadata metadata, Guid surveyId, string language)
     {
         var teachers = metadata.Teachers
             .Where(t => !string.IsNullOrWhiteSpace(t.Email))
@@ -26,7 +27,8 @@ public static class EmailCompilationHelper
             EndDate = metadata.EndDate,
             Role = Role.Teacher,
             SurveyId = surveyId.ToString(),
-            SurveyName = metadata.Title
+            SurveyName = metadata.Title,
+            Language = language
         };
 
         return email;
@@ -35,7 +37,8 @@ public static class EmailCompilationHelper
     /// <summary>
     /// Creates an Email entity for admin/leaders from survey metadata.
     /// </summary>
-    public static CoreEmail CreateAdminEmail(SurveyMetadata metadata, Guid surveyId, string leaderEmails)
+    /// <param name="language">Language of the report emails.</param>
+    public static CoreEmail CreateAdminEmail(SurveyMetadata metadata, Guid surveyId, string leaderEmails, string language)
     {
         var leadersEmails = leaderEmails
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -49,7 +52,8 @@ public static class EmailCompilationHelper
             EndDate = metadata.EndDate,
             Role = Role.Admin,
             SurveyId = surveyId.ToString(),
-            SurveyName = metadata.Title
+            SurveyName = metadata.Title,
+            Language = language
         };
 
         return email;

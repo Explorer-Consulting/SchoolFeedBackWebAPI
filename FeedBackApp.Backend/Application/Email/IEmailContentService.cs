@@ -17,12 +17,14 @@ public interface IEmailContentService
     /// <summary>
     /// Creates an email message with report attachments (sent to teachers).
     /// </summary>
-    Task<EmailMessage> CreateReportEmailAsync(string recipientEmail, string surveyName, string surveyId);
+    /// <param name="language">Language of the email (<c>null</c> = default language).</param>
+    Task<EmailMessage> CreateReportEmailAsync(string recipientEmail, string surveyName, string surveyId, string? language = null);
 
     /// <summary>
     /// Creates an email message with admin summary reports (sent to administrators).
     /// </summary>
-    Task<EmailMessage> CreateAdminSummaryEmailAsync(string recipientEmail, string surveyName, string surveyId);
+    /// <param name="language">Language of the email (<c>null</c> = default language).</param>
+    Task<EmailMessage> CreateAdminSummaryEmailAsync(string recipientEmail, string surveyName, string surveyId, string? language = null);
 
     /// <summary>
     /// Creates an email message with an OTP code for passwordless authentication.

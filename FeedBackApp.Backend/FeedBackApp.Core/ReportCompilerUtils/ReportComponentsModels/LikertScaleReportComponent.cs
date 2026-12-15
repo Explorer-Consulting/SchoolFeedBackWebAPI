@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -24,8 +25,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
     /// <item>During document generation, the component will render into the corresponding section of the content.</item>
     /// </list>
     /// </remarks>
-    public sealed class LikertScaleReportComponent(LikertScaleEvaluationData dataSource)
-        : ReportComponent<LikertScaleEvaluationData>(dataSource)
+    public sealed class LikertScaleReportComponent(LikertScaleEvaluationData dataSource, ReportTexts texts)
+        : ReportComponent<LikertScaleEvaluationData>(dataSource, texts)
     {
         // --- Design tokens (layout and typography) ---
         /// <summary>Horizontal outer padding.</summary>
@@ -90,7 +91,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                            .Background(PageWhite)
                            .Border(1).BorderColor(AccentBlue)
                            .Padding(12)
-                           .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.")
+                           .Text(Texts.NoValidAnswers)
                                .FontSize(TextSize).FontColor(MetaGrey);
                         return;
                     }
@@ -99,16 +100,16 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                     col.Item().Text(t =>
                     {
                         t.DefaultTextStyle(x => x.FontSize(MetaSize).FontColor(MetaGrey));
-                        t.Span("Válaszok száma: ");
+                        t.Span($"{Texts.ResponseCount}: ");
                         t.Span(n.ToString(CultureInfo.InvariantCulture)).SemiBold();
 
-                        t.Span("   •   Átlag: ");
+                        t.Span($"   •   {Texts.Mean}: ");
                         t.Span(data.MeanValue.ToString("0.00", CultureInfo.InvariantCulture)).SemiBold();
 
-                        t.Span("   •   Medián: ");
+                        t.Span($"   •   {Texts.Median}: ");
                         t.Span(data.MedianValue.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
 
-                        t.Span("   •   Szórás: ");
+                        t.Span($"   •   {Texts.StandardDeviation}: ");
                         t.Span(data.StandardDeviation.ToString("0.00", CultureInfo.InvariantCulture)).SemiBold();
                     });
 
@@ -119,14 +120,14 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                     {
                         table.ColumnsDefinition(c =>
                         {
-                            c.ConstantColumn(30);    // scale value
+                            c.ConstantColumn(50);    // scale value (wide enough for the translated header, e.g. "Valoare")
                             c.RelativeColumn();      // mini bar + %
                             c.ConstantColumn(50);    // count
                         });
 
                         // Header
-                        table.Cell().PaddingBottom(4).Text("Érték").FontSize(MetaSize).FontColor(MetaGrey);
-                        table.Cell().PaddingBottom(4).Text("Eloszlás").FontSize(MetaSize).FontColor(MetaGrey);
+                        table.Cell().PaddingBottom(4).Text(Texts.Value).FontSize(MetaSize).FontColor(MetaGrey);
+                        table.Cell().PaddingBottom(4).Text(Texts.Distribution).FontSize(MetaSize).FontColor(MetaGrey);
                         table.Cell().PaddingBottom(4).AlignRight().Text("N").FontSize(MetaSize).FontColor(MetaGrey);
 
                         int min = data.MinimumScale;
@@ -200,11 +201,11 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                             });
                         }
 
-                        StatCell("Minimum", data.MinimumRate.ToString(CultureInfo.InvariantCulture));
-                        StatCell("Maximum", data.MaximumRate.ToString(CultureInfo.InvariantCulture));
-                        StatCell("Módusz", data.ModeValue.ToString("0.##", CultureInfo.InvariantCulture));
-                        StatCell("Elégedettségi Index", data.SatisfactionIndex.ToString("0.0", CultureInfo.InvariantCulture));
-                        StatCell("Egyetértési Index", data.AgreementRate.ToString("0.0", CultureInfo.InvariantCulture) + "%");
+                        StatCell(Texts.Minimum, data.MinimumRate.ToString(CultureInfo.InvariantCulture));
+                        StatCell(Texts.Maximum, data.MaximumRate.ToString(CultureInfo.InvariantCulture));
+                        StatCell(Texts.Mode, data.ModeValue.ToString("0.##", CultureInfo.InvariantCulture));
+                        StatCell(Texts.SatisfactionIndex, data.SatisfactionIndex.ToString("0.0", CultureInfo.InvariantCulture));
+                        StatCell(Texts.AgreementIndex, data.AgreementRate.ToString("0.0", CultureInfo.InvariantCulture) + "%");
                         t.Cell(); // empty filler for flexible 3-column layout
                     });
 

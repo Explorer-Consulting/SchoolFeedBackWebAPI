@@ -49,7 +49,8 @@ public static class EmailBatchProcessor
                 StartDate = s.StartDate,
                 EndDate = s.EndDate,
                 Email = e,
-                Role = s.Role
+                Role = s.Role,
+                Language = s.Language
             }))
             .Take(dailyLimit)
             .ToList();
@@ -62,7 +63,13 @@ public static class EmailBatchProcessor
     {
         foreach (var entry in sentBatch)
         {
-            var surveyBatch = emailDocument.EmailsToSendList.FirstOrDefault(s => s.SurveyId == entry.SurveyId);
+            // Match on role and language too: a survey can have several queued entries
+            // (teachers and admins, or report emails requested in different languages).
+            var surveyBatch = emailDocument.EmailsToSendList.FirstOrDefault(s =>
+                s.SurveyId == entry.SurveyId &&
+                s.Role == entry.Role &&
+                string.Equals(s.Language, entry.Language, StringComparison.OrdinalIgnoreCase) &&
+                s.Emails.Contains(entry.Email));
             if (surveyBatch != null)
             {
                 surveyBatch.Emails.Remove(entry.Email);

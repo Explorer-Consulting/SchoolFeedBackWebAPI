@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels.StatisticalEvaluationUtilityModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -18,8 +19,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
     /// </list>
     /// </para>
     /// </summary>
-    public sealed class SingleChoiceReportComponent(SingleChoiceEvaluationData dataSource)
-        : ReportComponent<SingleChoiceEvaluationData>(dataSource)
+    public sealed class SingleChoiceReportComponent(SingleChoiceEvaluationData dataSource, ReportTexts texts)
+        : ReportComponent<SingleChoiceEvaluationData>(dataSource, texts)
     {
         // --- Design tokens (layout & typography) ---
         private const float OuterPaddingH = 28f;
@@ -75,7 +76,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                                .Background(PageWhite)
                                .Border(1).BorderColor(AccentBlue)
                                .Padding(12)
-                               .Text("Nincs előre meghatározott opció definiálva.")
+                               .Text(Texts.NoPredefinedOptions)
                                    .FontSize(TextSize).FontColor(MetaGrey);
                             return;
                         }
@@ -86,7 +87,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                                .Background(PageWhite)
                                .Border(1).BorderColor(AccentBlue)
                                .Padding(12)
-                               .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.")
+                               .Text(Texts.NoValidAnswers)
                                    .FontSize(TextSize).FontColor(MetaGrey);
                             return;
                         }
@@ -95,16 +96,16 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                         col.Item().Text(t =>
                         {
                             t.DefaultTextStyle(x => x.FontSize(MetaSize).FontColor(MetaGrey));
-                            t.Span("Válaszok száma: ");
+                            t.Span($"{Texts.ResponseCount}: ");
                             t.Span(n.ToString(CultureInfo.InvariantCulture)).SemiBold();
 
-                            t.Span("   •   Átlag: ");
+                            t.Span($"   •   {Texts.Mean}: ");
                             t.Span(data.MeanValue.ToString("0.00", CultureInfo.InvariantCulture)).SemiBold();
 
-                            t.Span("   •   Medián: ");
+                            t.Span($"   •   {Texts.Median}: ");
                             t.Span(data.MedianValue.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
 
-                            t.Span("   •   Módusz: ");
+                            t.Span($"   •   {Texts.Mode}: ");
                             t.Span(data.ModeValue.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
                         });
 
@@ -121,8 +122,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                             });
 
                             // Header
-                            table.Cell().PaddingBottom(4).Text("Opció").FontSize(MetaSize).FontColor(MetaGrey);
-                            table.Cell().PaddingBottom(4).Text("Eloszlás").FontSize(MetaSize).FontColor(MetaGrey);
+                            table.Cell().PaddingBottom(4).Text(Texts.Option).FontSize(MetaSize).FontColor(MetaGrey);
+                            table.Cell().PaddingBottom(4).Text(Texts.Distribution).FontSize(MetaSize).FontColor(MetaGrey);
                             table.Cell().PaddingBottom(4).AlignRight().Text("N").FontSize(MetaSize).FontColor(MetaGrey);
 
                             var freq = data.Frequencies ?? [];
@@ -180,7 +181,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                                .Background(PageWhite)
                                .Border(1).BorderColor(AccentBlue)
                                .Padding(12)
-                               .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.")
+                               .Text(Texts.NoValidAnswers)
                                    .FontSize(TextSize).FontColor(MetaGrey);
                             return;
                         }
@@ -191,16 +192,16 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                             col.Item().Text(t =>
                             {
                                 t.DefaultTextStyle(x => x.FontSize(MetaSize).FontColor(MetaGrey));
-                                t.Span("A numerikus kiértékelések száma: ");
+                                t.Span($"{Texts.NumericEvaluationCount}: ");
                                 t.Span(n.ToString(CultureInfo.InvariantCulture)).SemiBold();
 
-                                t.Span("   •   Átlag: ");
+                                t.Span($"   •   {Texts.Mean}: ");
                                 t.Span(data.MeanValue.ToString("0.00", CultureInfo.InvariantCulture)).SemiBold();
 
-                                t.Span("   •   Medián: ");
+                                t.Span($"   •   {Texts.Median}: ");
                                 t.Span(data.MedianValue.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
 
-                                t.Span("   •   Módusz: ");
+                                t.Span($"   •   {Texts.Mode}: ");
                                 t.Span(data.ModeValue.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
                             });
 
@@ -217,8 +218,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                                 });
 
                                 // Header
-                                table.Cell().PaddingBottom(4).Text("Érték").FontSize(MetaSize).FontColor(MetaGrey);
-                                table.Cell().PaddingBottom(4).Text("Eloszlás").FontSize(MetaSize).FontColor(MetaGrey);
+                                table.Cell().PaddingBottom(4).Text(Texts.Value).FontSize(MetaSize).FontColor(MetaGrey);
+                                table.Cell().PaddingBottom(4).Text(Texts.Distribution).FontSize(MetaSize).FontColor(MetaGrey);
                                 table.Cell().PaddingBottom(4).AlignRight().Text("N").FontSize(MetaSize).FontColor(MetaGrey);
 
                                 var freq = data.Frequencies ?? [];
@@ -269,7 +270,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                         if (hasTexts)
                         {
                             col.Item().LineHorizontal(1).LineColor(SubtleGrey);
-                            col.Item().Text("Szöveges válaszok").FontSize(MetaSize).FontColor(MetaGrey);
+                            col.Item().Text(Texts.TextAnswers).FontSize(MetaSize).FontColor(MetaGrey);
 
                             foreach (var ans in openAnswers)
                             {

@@ -2,6 +2,7 @@
 using FeedBackApp.Core.Model.Enum;
 using FeedBackApp.Core.ReportCompilerUtils.DocumentFormats;
 using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels.StatisticalEvaluationUtilityModels;
 using System.Collections.Immutable;
@@ -205,7 +206,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectLikertScaleData(q.Id, index);
                             var ed = new LikertScaleEvaluationData(q.Id, q.Question, data, q.Description, 1, 5);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -214,7 +215,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectSingleChoiceData(q.Id, index);
                             var ed = new SingleChoiceEvaluationData(q.Id, q.Question, [.. q.AnswerOptions], SingleChoice.REGULAR, data, []);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -230,7 +231,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                                 texts
                             );
                             var src = (evaluate && (HasData(nums) || HasData(texts))) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -239,7 +240,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectMultipleChoiceData(q.Id, index);
                             var ed = new MultipleChoiceEvaluationData(q.Id, q.Question, [.. q.AnswerOptions], data);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -248,7 +249,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectOpenEndedData(q.Id, index);
                             var ed = new OpenEndedEvaluationData(q.Id, q.Question, data);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -257,7 +258,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectNumberData(q.Id, index);
                             var ed = new NumberEvaluationData(q.Id, q.Question, data);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -266,7 +267,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                             var data = CollectDateData(q.Id, index);
                             var ed = new DateEvaluationData(q.Id, q.Question, data);
                             var src = (evaluate && HasData(data)) ? ed.EvaluateData() : ed;
-                            document.ReportComponents.Add(src.CompileComponent());
+                            document.ReportComponents.Add(src.CompileComponent(document.Texts));
                             break;
                         }
                     case QuestionType.FilteredDropDown:
@@ -282,7 +283,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
 
                             var source = evaluation.EvaluateData();
 
-                            document.ReportComponents.Add(source.CompileComponent());
+                            document.ReportComponents.Add(source.CompileComponent(document.Texts));
                             break;
                         }
 
@@ -302,14 +303,20 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
         /// <item>Global Excel (raw data)</item>
         /// </list>
         /// </summary>
+        /// <param name="texts">
+        /// Static report texts in the selected report language. User-provided values
+        /// (question texts, answer options, institution name) are rendered unchanged.
+        /// </param>
         public static async IAsyncEnumerable<ReportDocument> CompileReports(
             ImmutableDictionary<Teacher, ImmutableArray<QuestionnaireSubmission>> rawData,
             ImmutableArray<QuestionTemplate> rawQuestions,
             string surveyId,
             bool requireValidation,
-            string institutionName)
+            string institutionName,
+            ReportTexts texts)
         {
             ArgumentException.ThrowIfNullOrEmpty(surveyId);
+            ArgumentNullException.ThrowIfNull(texts);
 
             // 1) Teacher-specific PDFs
             foreach (var entry in rawData)
@@ -339,7 +346,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                     BLOB_URI = string.Empty
                 };
 
-                var doc = new TeacherPDFReportDocument(metadata, teacher);
+                var doc = new TeacherPDFReportDocument(metadata, teacher, texts);
                 var compiled = CompileQuestions(doc, rawQuestions, idx, evaluate: true);
                 await compiled.RenderDocument();
                 yield return compiled;
@@ -364,7 +371,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                     BLOB_URI = string.Empty
                 };
 
-                var adminPdf = new AdministratorPDFReportDocument(metadata);
+                var adminPdf = new AdministratorPDFReportDocument(metadata, texts);
                 var compiledPdf = CompileQuestions(adminPdf, rawQuestions, globalIndex, evaluate: true);
                 await compiledPdf.RenderDocument();
                 yield return compiledPdf;
@@ -382,7 +389,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.UtilityClasses
                     BLOB_URI = string.Empty
                 };
 
-                var adminExcel = new ExcelReportDocument(metadata);
+                var adminExcel = new ExcelReportDocument(metadata, texts);
                 var allData = rawData.Values.SelectMany(questionnaireSubmissions => questionnaireSubmissions)
                    .SelectMany(s => s.QuestionnaireResults
                         .Where(answer => !requireValidation || s.IsValidate))

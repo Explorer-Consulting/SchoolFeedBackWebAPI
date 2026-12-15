@@ -1,13 +1,16 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using System.Globalization;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
 {
     public sealed class DropDownReportComponent(
-        DropDownEvaluationData dataSource)
-        : ReportComponent<DropDownEvaluationData>(dataSource)
+        DropDownEvaluationData dataSource,
+        ReportTexts texts)
+        : ReportComponent<DropDownEvaluationData>(dataSource, texts)
     {
         public override void Compose(IContainer container)
         {
@@ -26,15 +29,15 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                         .SemiBold();
 
                     column.Item()
-                        .Text($"Érvényes válaszok száma: {data.ValidAnswerCount}")
+                        .Text($"{Texts.ValidResponseCount}: {data.ValidAnswerCount.ToString(CultureInfo.InvariantCulture)}")
                         .FontSize(10);
 
                     if (data.UnknownAnswerCount > 0)
                     {
                         column.Item()
                             .Text(
-                                $"Ismeretlen lehetőségre hivatkozó válaszok: " +
-                                $"{data.UnknownAnswerCount}")
+                                $"{Texts.UnknownOptionResponseCount}: " +
+                                data.UnknownAnswerCount.ToString(CultureInfo.InvariantCulture))
                             .FontSize(10);
                     }
 
@@ -45,7 +48,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                     if (data.ValidAnswerCount == 0)
                     {
                         column.Item()
-                            .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.");
+                            .Text(Texts.NoValidAnswers);
 
                         return;
                     }
@@ -62,13 +65,13 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                         table.Header(header =>
                         {
                             header.Cell().Padding(6)
-                                .Text("Lehetőség").SemiBold();
+                                .Text(Texts.DropDownItem).SemiBold();
 
                             header.Cell().Padding(6).AlignRight()
-                                .Text("Darab").SemiBold();
+                                .Text(Texts.Count).SemiBold();
 
                             header.Cell().Padding(6).AlignRight()
-                                .Text("Arány").SemiBold();
+                                .Text(Texts.Share).SemiBold();
                         });
 
                         foreach (var item in data.Items)
@@ -80,10 +83,10 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                                 .Text(item.Label);
 
                             table.Cell().Padding(6).AlignRight()
-                                .Text(count.ToString());
+                                .Text(count.ToString(CultureInfo.InvariantCulture));
 
                             table.Cell().Padding(6).AlignRight()
-                                .Text($"{percent:F1}%");
+                                .Text(percent.ToString("0.0", CultureInfo.InvariantCulture) + "%");
                         }
                     });
                 });

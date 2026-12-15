@@ -42,6 +42,13 @@ namespace FeedBackApp.Core.Model;
     public Role Role { get; set; }
 
     /// <summary>
+    /// Gets or sets the language of the email (see <c>SupportedLanguages</c>), e.g. the language
+    /// selected by the administrator when the report emails were requested.
+    /// <c>null</c> for entries created before localization was introduced; those use the default language.
+    /// </summary>
+    public string? Language { get; set; }
+
+    /// <summary>
     /// Checks if the email entry is active and ready to be sent.
     /// </summary>
     /// <param name="currentTime">The current time to compare against (typically UTC).</param>

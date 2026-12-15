@@ -2,6 +2,7 @@
 using Application.Services.Interfaces;
 using Azure.Storage.Blobs.Models;
 using FeedBackApp.Backend.Infrastructure.Persistence.BlobStorageInterface;
+using FeedBackApp.Core.Localization;
 using FeedBackApp.Core.Repositories;
 using Microsoft.Extensions.Logging;
 
@@ -25,19 +26,25 @@ namespace Application.Services
         /// Triggers report compilation for the given template and stores the results in Blob Storage.
         /// </summary>
         /// <param name="templateId">The questionnaire template ID used to compile reports.</param>
+        /// <param name="language">
+        /// Language of the static report texts (headings, labels, statistics names).
+        /// Missing or unsupported values fall back to <see cref="SupportedLanguages.Default"/>.
+        /// </param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="templateId"/> is null or whitespace.</exception>
         /// <exception cref="ReportCompilationException">
         /// Wrapped exception when report compilation fails. See inner exception for details.
         /// </exception>
-        public async Task CompileAndStore(string templateId)
+        public async Task CompileAndStore(string templateId, string language)
         {
             if (string.IsNullOrWhiteSpace(templateId))
                 throw new ArgumentException("TemplateId must be provided.", nameof(templateId));
 
+            var reportLanguage = SupportedLanguages.NormalizeOrDefault(language);
+
             try
             {
-                _logger.LogInformation("Report compilation started for templateId={TemplateId}.", templateId);
-                await _repository.CompileAndStoreEvaluationReports(templateId).ConfigureAwait(false);
+                _logger.LogInformation("Report compilation started for templateId={TemplateId}, language={Language}.", templateId, reportLanguage);
+                await _repository.CompileAndStoreEvaluationReports(templateId, reportLanguage).ConfigureAwait(false);
                 _logger.LogInformation("Report compilation finished for templateId={TemplateId}.", templateId);
             }
             catch (Exception ex)

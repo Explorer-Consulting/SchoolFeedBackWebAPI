@@ -33,6 +33,7 @@ public sealed class EmailsToSendConfiguration : IEntityTypeConfiguration<EmailsT
             e.Property(p => p.EndDate).ToJsonProperty("endDate");
             e.Property(p => p.Emails).ToJsonProperty("emails");
             e.Property(p => p.Role).ToJsonProperty("role");
+            e.Property(p => p.Language).ToJsonProperty("language");
         });
     }
 }

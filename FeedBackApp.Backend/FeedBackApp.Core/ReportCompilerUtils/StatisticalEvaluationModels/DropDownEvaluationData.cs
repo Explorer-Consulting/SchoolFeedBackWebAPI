@@ -1,4 +1,5 @@
 ﻿using FeedBackApp.Core.Model;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels;
 using QuestPDF.Infrastructure;
 using System.Collections.Immutable;
@@ -64,7 +65,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels
             return this;
         }
 
-        public override IComponent CompileComponent() =>
-            new DropDownReportComponent(this);
+        public override IComponent CompileComponent(ReportTexts texts) =>
+            new DropDownReportComponent(this, texts);
     }
 }

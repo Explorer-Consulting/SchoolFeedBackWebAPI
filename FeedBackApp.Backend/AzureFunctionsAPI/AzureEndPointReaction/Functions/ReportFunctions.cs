@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using Application.Exceptions;
 using Application.Services.Interfaces;
+using FeedBackApp.Core.Localization;
 using FeedBackApp.Backend.Infrastructure.Middleware.Utils;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
@@ -59,7 +60,8 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
         /// <para>
         /// <b>Behavior</b><br/>
         /// Validates that <paramref name="templateID"/> is non-empty, then invokes
-        /// <see cref="IReportService.CompileAndStore(string)"/> to generate and store the report artifact in the configured storage backend.
+        /// <see cref="IReportService.CompileAndStore(string, string)"/> to generate and store the report artifact in the configured storage backend.
+        /// The optional <c>language</c> query parameter selects the language of the static report texts.
         /// On successful completion, returns <c>201 Created</c> and a minimal payload containing the report identifier and status.
         /// </para>
         /// <para>
@@ -93,6 +95,13 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             Required = true,
             Type = typeof(string),
             Summary = "Template identifier (string or GUID depending on business logic).")]
+        [OpenApiParameter(
+            name: "language",
+            In = ParameterLocation.Query,
+            Required = false,
+            Type = typeof(string),
+            Summary = "Report language (hu, en, ro, de).",
+            Description = "Language of the static report texts. Defaults to hu when omitted. Unsupported values return 400.")]
         [OpenApiResponseWithBody(
             statusCode: HttpStatusCode.Created,
             contentType: "application/json",
@@ -124,11 +133,17 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 return bad;
             }
 
-            _reportLogger.LogInformation("Report compilation request received. templateID={TemplateId}", templateID);
+            if (!TryGetLanguage(request, out var language))
+            {
+                _reportLogger.LogWarning("Unsupported report language received. templateID={TemplateId}", templateID);
+                return await UnsupportedLanguageResponse(request);
+            }
+
+            _reportLogger.LogInformation("Report compilation request received. templateID={TemplateId}, language={Language}", templateID, language);
 
             try
             {
-                await _reportService.CompileAndStore(templateID);
+                await _reportService.CompileAndStore(templateID, language);
 
                 var created = request.CreateResponse(HttpStatusCode.Created);
                 await created.WriteAsJsonAsync(new
@@ -172,7 +187,8 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
         /// <para>
         /// <b>Behavior</b><br/>
         /// Extracts a survey identifier from <paramref name="questionTemplate"/> and calls
-        /// <see cref="IEmailService.CompileReportEmailsAsync(System.Guid)"/> to compose and enqueue outbound report emails.
+        /// <see cref="IEmailService.CompileReportEmailsAsync(System.Guid, string)"/> to compose and enqueue outbound report emails.
+        /// The optional <c>language</c> query parameter selects the language of the emails.
         /// The operation returns <c>202 Accepted</c> to indicate that delivery has been initiated asynchronously.
         /// </para>
         /// <para>
@@ -206,6 +222,13 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             Type = typeof(string),
             Summary = "Question template identifier (format: prefix_surveyId)",
             Description = "The template identifier from which the survey ID will be extracted.")]
+        [OpenApiParameter(
+            name: "language",
+            In = ParameterLocation.Query,
+            Required = false,
+            Type = typeof(string),
+            Summary = "Email language (hu, en, ro, de).",
+            Description = "Language of the report emails. Defaults to hu when omitted. Unsupported values return 400.")]
         [OpenApiResponseWithBody(
             statusCode: HttpStatusCode.Accepted,
             contentType: "application/json",
@@ -278,14 +301,21 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 return badRequest;
             }
 
+            if (!TryGetLanguage(request, out var language))
+            {
+                _reportLogger.LogWarning("Unsupported email language received. surveyId={SurveyId}", surveyId);
+                return await UnsupportedLanguageResponse(request);
+            }
+
             _reportLogger.LogInformation(
-                "DeliverEvaluationReports triggered. questionTemplate={QuestionTemplate}, surveyId={SurveyId}", 
+                "DeliverEvaluationReports triggered. questionTemplate={QuestionTemplate}, surveyId={SurveyId}, language={Language}", 
                 questionTemplate, 
-                surveyId);
+                surveyId,
+                language);
 
             try
             {
-                await _emailService.CompileReportEmailsAsync(surveyId);
+                await _emailService.CompileReportEmailsAsync(surveyId, language);
 
                 _reportLogger.LogInformation(
                     "Successfully initiated email compilation for survey {SurveyId}", 
@@ -317,6 +347,34 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 });
                 return errorResponse;
             }
+        }
+
+        /// <summary>
+        /// Reads the optional <c>language</c> query parameter.
+        /// Returns <see cref="SupportedLanguages.Default"/> when it is missing, and <c>false</c> when it is not supported.
+        /// </summary>
+        private static bool TryGetLanguage(HttpRequestData request, out string language)
+        {
+            var raw = System.Web.HttpUtility.ParseQueryString(request.Url.Query).Get("language");
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                language = SupportedLanguages.Default;
+                return true;
+            }
+
+            return SupportedLanguages.TryNormalize(raw, out language);
+        }
+
+        private static async Task<HttpResponseData> UnsupportedLanguageResponse(HttpRequestData request)
+        {
+            var badRequest = request.CreateResponse(HttpStatusCode.BadRequest);
+            await badRequest.WriteAsJsonAsync(new
+            {
+                error = "Unsupported language.",
+                supportedLanguages = SupportedLanguages.All,
+                parameter = "language"
+            });
+            return badRequest;
         }
     }
 }

@@ -65,6 +65,27 @@ Delete questionnaires with associated responses and view submission statistics a
 - **Excel Reports (.xlsx)** - Complete raw data export for in-depth analysis
 - **PDF Reports (.pdf)** - Visual statistical summaries with charts for quick insights
 
+#### Report language
+Reports and report e-mails are generated in the interface language selected by the
+administrator (`hu`, `en`, `ro` or `de`). The frontend sends it as the `language` query
+parameter of `POST /api/reports/{templateID}` and `POST /api/reports/send/{questionTemplate}`;
+when it is omitted, Hungarian (`hu`) is used, and unsupported values return `400 Bad Request`.
+
+- Only the static texts are translated (headings, column and row labels, statistics names,
+  question type names, empty-state messages). Question texts, answer options, questionnaire
+  titles, the institution name and other user-provided values are shown unchanged.
+- The static report texts live in `FeedBackApp.Core/ReportCompilerUtils/Localization/ReportTexts.<Language>.cs`.
+  Every text is a `required` property, so a language with a missing text does not compile.
+- The language of the report e-mails is stored on the queued e-mail entry, so the nightly
+  e-mail job sends them in the language that was selected when "Send reports" was clicked.
+  Generate the reports and send them in the same language, because the e-mails attach the
+  last generated report files.
+- Built-in e-mail templates are in `Application/Email/Templates/DefaultEmailTemplates.cs`.
+  They can be overridden per language in configuration:
+  `Email:Templates:<templateId>:<language>:Subject` / `:Body` (e.g. `Email__Templates__admin-summary__de__Subject`).
+  The older language-independent form (`Email:Templates:<templateId>:Subject`) still works and
+  overrides the Hungarian version only.
+
 
 ### Student Interface
 - **Active Questionnaires** - Browse available surveys filtered by subject and teacher
@@ -411,8 +432,8 @@ npm run dev
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/reports/{templateID}` | Generate Excel report |
-| POST | `/api/reports/send/{questionTemplate}` | Send report via email |
+| POST | `/api/reports/{templateID}?language={hu\|en\|ro\|de}` | Generate the PDF and Excel reports in the given language |
+| POST | `/api/reports/send/{questionTemplate}?language={hu\|en\|ro\|de}` | Queue the report e-mails in the given language |
 
 ### Admin Operations
 

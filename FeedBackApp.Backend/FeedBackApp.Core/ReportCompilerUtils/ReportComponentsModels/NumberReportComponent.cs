@@ -1,4 +1,5 @@
-﻿using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
+﻿using FeedBackApp.Core.ReportCompilerUtils.Localization;
+using FeedBackApp.Core.ReportCompilerUtils.StatisticalEvaluationModels;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -6,8 +7,8 @@ using System.Globalization;
 
 namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
 {
-    public sealed class NumberReportComponent(NumberEvaluationData dataSource)
-        : ReportComponent<NumberEvaluationData>(dataSource)
+    public sealed class NumberReportComponent(NumberEvaluationData dataSource, ReportTexts texts)
+        : ReportComponent<NumberEvaluationData>(dataSource, texts)
     {
         public override void Compose(IContainer container)
         {
@@ -23,7 +24,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                 col.Item().Text(t =>
                 {
                     t.DefaultTextStyle(x => x.FontSize(10).FontColor(Colors.Grey.Darken2));
-                    t.Span("Válaszok száma: ");
+                    t.Span($"{Texts.ResponseCount}: ");
                     t.Span(count.ToString()).SemiBold();
                 });
 
@@ -32,7 +33,7 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                 if (count == 0)
                 {
                     col.Item().Border(1).BorderColor(Colors.Blue.Medium).Padding(12)
-                        .Text("Nem érkezett értelmezhető válasz ehhez a kérdéshez.")
+                        .Text(Texts.NoValidAnswers)
                         .FontSize(11.5f).FontColor(Colors.Grey.Darken2);
                     return;
                 }
@@ -48,11 +49,11 @@ namespace FeedBackApp.Core.ReportCompilerUtils.ReportComponentsModels
                             .Text(value.ToString("0.##", CultureInfo.InvariantCulture)).SemiBold();
                     }
 
-                    StatRow("Átlag", d.Mean);
-                    StatRow("Medián", d.Median);
-                    StatRow("Minimum", d.Minimum);
-                    StatRow("Maximum", d.Maximum);
-                    StatRow("Szórás", d.StandardDeviation);
+                    StatRow(Texts.Mean, d.Mean);
+                    StatRow(Texts.Median, d.Median);
+                    StatRow(Texts.Minimum, d.Minimum);
+                    StatRow(Texts.Maximum, d.Maximum);
+                    StatRow(Texts.StandardDeviation, d.StandardDeviation);
                 });
             });
         }

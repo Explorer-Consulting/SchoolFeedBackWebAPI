@@ -1,4 +1,5 @@
 ﻿using FeedBackApp.Core.ReportCompilerUtils.DomainMetadata;
+using FeedBackApp.Core.ReportCompilerUtils.Localization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -22,8 +23,8 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
     /// <item>Call <see cref="RenderDocument"/> to generate the PDF.</item>
     /// </list>
     /// </remarks>
-    public sealed class AdministratorPDFReportDocument(ReportMetadata metadata, Recipient? recipient = null)
-        : ReportDocument(metadata, recipient), IDocument
+    public sealed class AdministratorPDFReportDocument(ReportMetadata metadata, ReportTexts texts, Recipient? recipient = null)
+        : ReportDocument(metadata, recipient, texts), IDocument
     {
         /// <summary>
         /// Composes the PDF pages (A4 size, 28pt margins, with header and content).
@@ -38,9 +39,9 @@ namespace FeedBackApp.Core.ReportCompilerUtils.DocumentFormats
                 page.Header().Column(col =>
                 {
                     col.Spacing(4);
-                    col.Item().Text($"Globális Felmérés - {Metadata.InstitutionName}")
+                    col.Item().Text(Texts.AdminReportTitle(Metadata.InstitutionName))
                         .FontSize(14).Bold();
-                    col.Item().Text("Aggregált statisztikai felmérés a tanárok között")
+                    col.Item().Text(Texts.AdminReportSubtitle)
                         .FontSize(11).FontColor(Colors.Grey.Darken2);
                 });
                 page.Content().Column(col =>
