@@ -9,7 +9,6 @@ namespace FeedBackApp.Backend.Infrastructure.Middleware
     public class StudentOnlyMiddleware : IFunctionsWorkerMiddleware
     {
         private readonly JwtRoleValidator _jwtRoleValidator;
-        private const string JwtCookieName = AuthCookie.Name; // Name of the cookie containing the token
 
         public StudentOnlyMiddleware(JwtRoleValidator jwtRoleValidator)
         {
@@ -29,7 +28,7 @@ namespace FeedBackApp.Backend.Infrastructure.Middleware
 
             const string requiredRole = "Student";
 
-            var token = httpRequestData.Cookies.FirstOrDefault(cookie => cookie.Name == JwtCookieName)?.Value;
+            var token = AuthCookie.SelectToken(httpRequestData.Cookies.Select(cookie => (cookie.Name, cookie.Value)));
 
             var principal = string.IsNullOrWhiteSpace(token)
                 ? null
