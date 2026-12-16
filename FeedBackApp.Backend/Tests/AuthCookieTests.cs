@@ -12,7 +12,7 @@ public class AuthCookieTests
         var header = AuthCookie.CreateSetCookieHeader("abc.def.ghi");
 
         var parts = header.Split(';', StringSplitOptions.TrimEntries);
-        parts[0].Should().Be("token=abc.def.ghi");
+        parts[0].Should().Be("auth_token=abc.def.ghi");
         parts.Should().Contain(new[]
         {
             "HttpOnly",
@@ -35,8 +35,26 @@ public class AuthCookieTests
     }
 
     [Test]
-    public void Name_MatchesTheCookieReadByTheMiddlewares()
+    public void SelectToken_PrefersTheNewCookieOverAnOlderLegacyCookie()
     {
-        AuthCookie.Name.Should().Be("token");
+        // The browser sends the cookie of an earlier (e.g. admin) login first.
+        var cookies = new[] { ("token", "old-admin-token"), ("auth_token", "new-student-token") };
+
+        AuthCookie.SelectToken(cookies).Should().Be("new-student-token");
+    }
+
+    [Test]
+    public void SelectToken_FallsBackToTheLegacyCookie()
+    {
+        // logins from before the change, and the validator mobile app
+        AuthCookie.SelectToken(new[] { ("other", "x"), ("token", "legacy-token") }).Should().Be("legacy-token");
+    }
+
+    [Test]
+    public void SelectToken_IgnoresEmptyValuesAndReturnsNullWithoutToken()
+    {
+        AuthCookie.SelectToken(new[] { ("auth_token", ""), ("token", "legacy-token") }).Should().Be("legacy-token");
+        AuthCookie.SelectToken(new[] { ("other", "x") }).Should().BeNull();
+        AuthCookie.SelectToken(Array.Empty<(string, string)>()).Should().BeNull();
     }
 }
