@@ -9,7 +9,7 @@ namespace FeedBackApp.Backend.Infrastructure.Middleware
     public class StudentOnlyMiddleware : IFunctionsWorkerMiddleware
     {
         private readonly JwtRoleValidator _jwtRoleValidator;
-        private const string JwtCookieName = "token"; // Name of the cookie containing the token
+        private const string JwtCookieName = AuthCookie.Name; // Name of the cookie containing the token
 
         public StudentOnlyMiddleware(JwtRoleValidator jwtRoleValidator)
         {

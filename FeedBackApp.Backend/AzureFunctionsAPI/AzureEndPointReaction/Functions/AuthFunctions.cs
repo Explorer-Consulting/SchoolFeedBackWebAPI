@@ -1,6 +1,7 @@
 ﻿using Application.Email;
 using Application.Services.Interfaces;
 using FeedBackApp.Backend.Infrastructure.Configuration;
+using FeedBackApp.Backend.Infrastructure.Middleware.Utils;
 using FeedBackApp.Core.Email;
 using FeedBackApp.Core.Repositories;
 using Google.Apis.Auth;
@@ -297,10 +298,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
             var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
             AddCorsHeaders(response, origin);
 
-            response.Headers.Add(
-                "Set-Cookie",
-                $"token={token}; HttpOnly; SameSite=None; Secure; Path=/; Max-Age=86400"
-            );
+            response.Headers.Add("Set-Cookie", AuthCookie.CreateSetCookieHeader(token));
 
             await response.WriteAsJsonAsync(new
             {
@@ -423,10 +421,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
                 response.Headers.Add("Access-Control-Allow-Credentials", "true");
             }
 
-            response.Headers.Add(
-                "Set-Cookie",
-                $"token={token}; HttpOnly; SameSite=None; Secure; Path=/; Max-Age=86400"
-            );
+            response.Headers.Add("Set-Cookie", AuthCookie.CreateSetCookieHeader(token));
 
             await response.WriteAsJsonAsync(new
             {
@@ -589,7 +584,7 @@ namespace AzureFunctionsAPI.AzureEndPointReaction.Functions
 
             AddCorsHeaders(response, origin);
 
-            response.Headers.Add("Set-Cookie", $"token={token}; HttpOnly; SameSite=None; Secure; Path=/; Max-Age=86400");
+            response.Headers.Add("Set-Cookie", AuthCookie.CreateSetCookieHeader(token));
 
             await response.WriteAsJsonAsync(new
             {
