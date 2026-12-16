@@ -11,7 +11,8 @@ namespace ValidatorMobileApp.Rest
         private static readonly HttpClientHandler Handler = new()
         {
             CookieContainer = CookieContainer,
-            UseCookies = true
+            UseCookies = true,
+            AllowAutoRedirect = false
         };
 
         private static readonly HttpClient _client = new(Handler);
@@ -20,10 +21,9 @@ namespace ValidatorMobileApp.Rest
         {
             var baseUrl = AppConfig.BaseUrl;
 
-            CookieContainer.Add(
-               new Uri(baseUrl),
-               new Cookie("token", AppConfig.ApiKey)
-            );
+#if !DEBUG
+                CookieContainer.Add(new Uri(baseUrl), new Cookie("token", AppConfig.ApiKey));
+#endif
 
             var url = $"{baseUrl}/api/questionnaires/{token}/validate";
             Uri uri = new Uri(string.Format(url, string.Empty));
@@ -31,7 +31,21 @@ namespace ValidatorMobileApp.Rest
             {
                 StringContent content = new StringContent(token, Encoding.UTF8, "application/json");
 
-                var response = await _client.PatchAsync(uri, content);
+#if DEBUG
+                if (uri.Scheme != Uri.UriSchemeHttps ||
+                    string.IsNullOrWhiteSpace(AppConfig.ApiKey))
+                {
+                    return "error";
+                }
+
+                using var request = new HttpRequestMessage(HttpMethod.Patch, uri);
+                request.Content = content;
+                request.Headers.Add("X-Validator-Key", AppConfig.ApiKey);
+
+                using var response = await _client.SendAsync(request);
+#else
+using var response = await _client.PatchAsync(uri, content);
+#endif
 
                 return response.IsSuccessStatusCode ? "success" : "fail";
             }
